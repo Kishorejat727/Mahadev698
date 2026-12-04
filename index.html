@@ -248,6 +248,49 @@ textarea{resize:none;height:64px;line-height:1.4}
 .clear-form{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .clear-form h3{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:2px}
 
+/* RECEIPT + PRINT */
+.rc-paper{background:#fff;color:#111;max-width:420px;margin:0 auto;padding:22px 20px;border-radius:6px;font-family:Arial,Helvetica,sans-serif}
+.rc-paper h1{margin:0;font-size:22px;text-align:center;font-weight:700}
+.rc-sub{text-align:center;font-size:12px;color:#555;margin:2px 0 14px}
+.rc-paper h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-align:center;border-top:2px solid #111;border-bottom:1px solid #111;padding:6px 0;margin:10px 0;font-weight:700}
+.rc-paper table{width:100%;border-collapse:collapse;font-size:14px}
+.rc-paper td{padding:7px 4px;border-bottom:1px dashed #bbb;vertical-align:top;color:#111}
+.rc-paper td.k{color:#555;width:38%}
+.rc-amt{font-size:18px;font-weight:700}
+.rc-note{font-size:11px;color:#444;margin-top:14px;line-height:1.5}
+.rc-sig{display:flex;justify-content:space-between;margin-top:46px;font-size:11px;color:#444}
+.rc-sig div{border-top:1px solid #111;padding-top:4px;width:44%;text-align:center}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#receipt-overlay){display:none!important}
+  #receipt-overlay{position:static!important;display:block!important;max-width:none!important;background:#fff!important}
+  #receipt-overlay .no-print{display:none!important}
+  #receipt-scroll{overflow:visible!important;padding:0!important}
+  .rc-paper{border-radius:0!important;margin:0 auto!important}
+}
+/* NAME SUGGESTIONS */
+.sug-box{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);z-index:20;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.sug-item{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sug-item:last-child{border-bottom:none}
+.sug-item:active{background:var(--surface)}
+.sug-name{font-size:13px;font-weight:500;color:var(--text)}
+.sug-meta{font-size:10px;color:var(--text3);margin-top:1px}
+.sug-phone{font-family:var(--mono);font-size:11px;color:var(--gold)}
+.cu-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s}
+.cu-row:active{background:var(--card2)}
+/* BOTTOM NAV (4 tabs) + ACCOUNT */
+#nav .nav-item{font-size:11px;padding:10px 0 12px;gap:4px}
+#nav .nav-item svg{width:24px;height:24px}
+.acct-row{display:flex;align-items:center;gap:14px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:8px;cursor:pointer;transition:background .15s}
+.acct-row:active{background:var(--card2)}
+.acct-ic{width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.acct-ic svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.acct-t{font-size:14px;font-weight:500;color:var(--text)}
+.acct-s{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+.acct-chev{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.rpt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rpt-scroll .rpt-table th,.rpt-scroll .rpt-table td{white-space:nowrap;padding-right:14px}
+.rpt-scroll .rpt-table tr.tot td{font-weight:600;border-top:1px solid var(--border2);color:var(--text)}
 /* ALL BILLS */
 .bills-filter-btn{flex-shrink:0;padding:5px 12px;font-size:11px;font-weight:500;border-radius:20px;border:1px solid var(--border);color:var(--text3);cursor:pointer;transition:all .15s;white-space:nowrap;background:var(--surface)}
 .bills-filter-btn.active{background:var(--gold);border-color:var(--gold);color:#1A1208}
@@ -427,13 +470,18 @@ textarea{resize:none;height:64px;line-height:1.4}
         <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       </div>
       <div id="topbar-date"></div>
-      <div onclick="doSignOut()" title="Sign out" style="cursor:pointer;padding:4px 6px;border-radius:var(--r);display:flex;align-items:center" title="Sign out">
-        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      </div>
+
     </div>
   </div>
   <div class="gold-rule"></div>
 
+  <div id="sub-bar" style="display:none;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0">
+    <button onclick="subBack()" style="background:none;border:none;color:var(--text2);cursor:pointer;padding:4px 6px 4px 0;display:flex;align-items:center;gap:4px;font-size:14px;font-family:var(--font);min-width:84px">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><polyline points="15 18 9 12 15 6"/></svg><span id="sub-back-label">Account</span>
+    </button>
+    <span id="sub-title" style="flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--text)"></span>
+    <span style="min-width:84px"></span>
+  </div>
   <div id="screens">
     <!-- DASHBOARD -->
     <div id="screen-dashboard" class="screen active">
@@ -444,6 +492,24 @@ textarea{resize:none;height:64px;line-height:1.4}
           <div class="stat"><div class="stat-label">Disbursed</div><div class="stat-val" id="stat-disbursed">—</div><div class="stat-sub">outstanding</div></div>
           <div class="stat"><div class="stat-label">Gold held</div><div class="stat-val" id="stat-gold">—</div><div class="stat-sub">gold only</div></div>
           <div class="stat"><div class="stat-label">Silver held</div><div class="stat-val" id="stat-silver" style="color:#A0A0C0">—</div><div class="stat-sub">silver only</div></div>
+        </div>
+        <div class="sec-label">Interest &amp; profit</div>
+        <div class="card" style="border-color:#1A5030">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+            <div>
+              <div class="stat-label">Interest earned this month</div>
+              <div class="stat-val" id="pf-month" style="font-size:28px;color:var(--green)">—</div>
+            </div>
+            <div class="rpt-kpi-delta" id="pf-delta" style="font-size:11px;text-align:right;margin:0"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="field-grid">
+            <div><div class="field-k">This financial year</div><div class="field-v money" id="pf-fy">—</div></div>
+            <div><div class="field-k">All time</div><div class="field-v money" id="pf-all">—</div></div>
+            <div><div class="field-k">Accrued, not yet collected</div><div class="field-v" id="pf-accrued" style="color:var(--amber);font-family:var(--mono)">—</div></div>
+            <div><div class="field-k">Collected this month</div><div class="field-v" id="pf-collected" style="font-family:var(--mono)">—</div></div>
+          </div>
+          <div id="pf-note" style="font-size:10px;color:var(--text3);margin-top:10px;line-height:1.5"></div>
         </div>
         <div class="sec-label">Action needed</div>
         <div class="alert-row">
@@ -488,13 +554,17 @@ textarea{resize:none;height:64px;line-height:1.4}
             </div>
             <div class="input-group">
               <label class="lbl">Phone number *</label>
-              <input type="tel" id="f-phone" placeholder="10-digit" maxlength="10" inputmode="numeric">
+              <input type="tel" id="f-phone" placeholder="10-digit" maxlength="10" inputmode="numeric" oninput="onPhoneInput()">
               <div class="error-msg" id="err-phone"></div>
             </div>
           </div>
           <div class="input-group">
             <label class="lbl">Customer name *</label>
-            <input type="text" id="f-name" placeholder="Full name" autocorrect="off">
+            <div style="position:relative">
+              <input type="text" id="f-name" placeholder="Full name — existing customers appear as you type" autocorrect="off" autocomplete="off" oninput="onNameInput()" onfocus="onNameInput()" onblur="setTimeout(hideCustSuggest,200)">
+              <div id="cust-suggest" class="sug-box" style="display:none"></div>
+            </div>
+            <div id="cust-hint" style="display:none;font-size:11px;line-height:1.5;margin-top:2px"></div>
             <div class="error-msg" id="err-name"></div>
           </div>
           <div class="input-group">
@@ -635,14 +705,27 @@ textarea{resize:none;height:64px;line-height:1.4}
     <!-- REPORTS -->
     <div id="screen-reports" class="screen">
       <div class="screen-body">
-        <div style="display:flex;gap:8px">
-          <div class="btn ghost" onclick="openExportModal()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</div>
-          <div class="btn ghost" onclick="openDefaultRateModal()"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Set rate on old loans</div>
-        </div>
         <div class="rpt-tabs">
-          <div class="rpt-tab active" onclick="switchRptTab('monthly')" id="rtab-monthly">Monthly</div>
-          <div class="rpt-tab" onclick="switchRptTab('customers')" id="rtab-customers">Customers</div>
-          <div class="rpt-tab" onclick="switchRptTab('health')" id="rtab-health">Portfolio Health</div>
+          <div class="rpt-tab active" onclick="switchRptTab('loans')" id="rtab-loans">Loans</div>
+          <div class="rpt-tab" onclick="switchRptTab('txns')" id="rtab-txns">Transactions</div>
+          <div class="rpt-tab" onclick="switchRptTab('custs')" id="rtab-custs">Customers</div>
+          <div class="rpt-tab" onclick="switchRptTab('monthly')" id="rtab-monthly">Monthly</div>
+          <div class="rpt-tab" onclick="switchRptTab('customers')" id="rtab-customers">Top customers</div>
+          <div class="rpt-tab" onclick="switchRptTab('health')" id="rtab-health">Health</div>
+        </div>
+        <div id="rpt-range" class="card">
+          <div class="input-row">
+            <div class="input-group"><label class="lbl">From</label><input type="date" id="rp-from" onchange="onRangeInput()"></div>
+            <div class="input-group"><label class="lbl">To</label><input type="date" id="rp-to" onchange="onRangeInput()"></div>
+          </div>
+          <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px">
+            <div class="bills-filter-btn" id="rpp-month" onclick="setRangePreset('month')">This month</div>
+            <div class="bills-filter-btn" id="rpp-last" onclick="setRangePreset('last')">Last month</div>
+            <div class="bills-filter-btn" id="rpp-q3" onclick="setRangePreset('q3')">Last 3 months</div>
+            <div class="bills-filter-btn" id="rpp-fy" onclick="setRangePreset('fy')">This FY</div>
+            <div class="bills-filter-btn" id="rpp-all" onclick="setRangePreset('all')">All time</div>
+          </div>
+          <div class="error-msg" id="rp-err"></div>
         </div>
         <div id="rpt-body"></div>
       </div>
@@ -656,6 +739,76 @@ textarea{resize:none;height:64px;line-height:1.4}
           <input type="search" id="search-input" placeholder="Search by name, phone or bill ID…" oninput="doSearch()" autocorrect="off" autocomplete="off">
         </div>
         <div id="search-results"></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div id="screen-account" class="screen">
+      <div class="screen-body">
+        <div class="card" style="display:flex;align-items:center;gap:14px">
+          <div class="avatar" style="width:46px;height:46px;font-size:15px">MP</div>
+          <div style="min-width:0">
+            <div style="font-size:16px;font-weight:500;color:var(--text)">Mahadev Pawn</div>
+            <div id="acct-email" style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;overflow:hidden;text-overflow:ellipsis"></div>
+          </div>
+        </div>
+        <div class="sec-label">Manage</div>
+        <div>
+          <div class="acct-row" onclick="switchScreen('due')">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Due &amp; reminders</div><div class="acct-s" id="acct-due-sub">—</div></div>
+            <span id="acct-due-badge" class="rpt-tag red" style="display:none"></span><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="acct-row" onclick="switchScreen('bank')">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Bank pledges</div><div class="acct-s" id="acct-bank-sub">—</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="acct-row" onclick="switchScreen('audit')">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Audit</div><div class="acct-s">Check what is in the local and bank vaults</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="acct-row" onclick="switchScreen('reports')">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Reports</div><div class="acct-s">Loans, transactions and customers by date range</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+        <div class="sec-label">Tools</div>
+        <div>
+          <div class="acct-row" onclick="openDefaultRateModal()">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Set interest rate on old loans</div><div class="acct-s">Apply one rate to active loans that have none</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="acct-row" onclick="doSignOut()">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Sign out</div><div class="acct-s">Return to the login screen</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="screen-customers" class="screen">
+      <div class="screen-body">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="cu-search" placeholder="Search name, phone or bill ID…" oninput="debouncedCustSearch()" autocomplete="off" autocorrect="off">
+        </div>
+        <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+          <div class="bills-filter-btn active" id="cuf-all" onclick="setCustFilter('all')">All</div>
+          <div class="bills-filter-btn" id="cuf-active" onclick="setCustFilter('active')">With active loans</div>
+          <div class="bills-filter-btn" id="cuf-nophone" onclick="setCustFilter('nophone')">Missing phone</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Sort</span>
+          <select id="cu-sort" onchange="resetCustLimit()" style="flex:1;font-size:12px;padding:6px 10px">
+            <option value="name">Name A–Z</option>
+            <option value="exposure">Highest active amount</option>
+            <option value="recent">Most recent loan</option>
+            <option value="loans">Most loans</option>
+          </select>
+          <span id="cu-count" style="font-size:11px;font-family:var(--mono);color:var(--text3)"></span>
+        </div>
+        <div id="cu-list"></div>
       </div>
     </div>
 
@@ -750,7 +903,7 @@ textarea{resize:none;height:64px;line-height:1.4}
 
   </div><!-- end #screens -->
 
-  <div id="nav" style="font-size:9.5px">
+  <div id="nav">
     <div class="nav-item active" onclick="switchScreen('dashboard')" id="nav-dashboard">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
       Home
@@ -759,26 +912,14 @@ textarea{resize:none;height:64px;line-height:1.4}
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
       New Loan
     </div>
-    <div class="nav-item" onclick="switchScreen('due')" id="nav-due">
-      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    <div class="nav-item" onclick="switchScreen('customers')" id="nav-customers">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Customers
+    </div>
+    <div class="nav-item" onclick="switchScreen('account')" id="nav-account">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span id="due-badge-nav" class="nav-badge" style="display:none">0</span>
-      Due
-    </div>
-    <div class="nav-item" onclick="switchScreen('bank')" id="nav-bank">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-      Bank
-    </div>
-    <div class="nav-item" onclick="switchScreen('audit')" id="nav-audit">
-      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-      Audit
-    </div>
-    <div class="nav-item" onclick="switchScreen('reports')" id="nav-reports">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Reports
-    </div>
-    <div class="nav-item" onclick="switchScreen('search')" id="nav-search">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Search
+      Account
     </div>
   </div>
 </div>
@@ -836,6 +977,35 @@ textarea{resize:none;height:64px;line-height:1.4}
     </div>
   </div>
   <div id="bills-list" style="flex:1;overflow-y:auto;padding:10px 16px 20px"></div>
+</div>
+
+<!-- CUSTOMER DETAIL OVERLAY -->
+<div id="cust-overlay" style="position:fixed;inset:0;background:var(--bg);z-index:45;display:none;flex-direction:column;max-width:480px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0">
+    <button onclick="closeCustomer()" style="background:none;border:none;color:var(--text2);cursor:pointer;padding:4px;display:flex;align-items:center;gap:5px;font-size:14px;font-family:var(--font)">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><polyline points="15 18 9 12 15 6"/></svg>Back
+    </button>
+    <span id="cust-title" style="flex:1;font-size:14px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+    <button onclick="openCustomerEdit()" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:5px 11px;color:var(--gold);font-size:12px;font-weight:500;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:5px">
+      <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+    </button>
+  </div>
+  <div class="gold-rule"></div>
+  <div id="cust-body" style="flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px"></div>
+</div>
+
+<!-- RECEIPT VIEWER OVERLAY -->
+<div id="receipt-overlay" style="position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;max-width:480px;margin:0 auto">
+  <div class="no-print" style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0">
+    <button onclick="closeReceipt()" style="background:none;border:none;color:var(--text2);cursor:pointer;padding:4px;display:flex;align-items:center;gap:5px;font-size:14px;font-family:var(--font)">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><polyline points="15 18 9 12 15 6"/></svg>Back
+    </button>
+    <span style="flex:1;font-size:14px;font-weight:500;color:var(--text2)">Receipt</span>
+    <button onclick="window.print()" style="background:var(--gold);border:none;border-radius:var(--r);padding:7px 14px;color:#1A1208;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:6px">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / save PDF
+    </button>
+  </div>
+  <div id="receipt-scroll" style="flex:1;overflow-y:auto;padding:16px"><div id="receipt-paper" class="rc-paper"></div></div>
 </div>
 
 <!-- MODAL -->
@@ -991,6 +1161,8 @@ onSnapshot(q, (snapshot) => {
 
   refreshDashboard();
   updateBadge();
+  renderProfitCard();
+  if (document.getElementById('screen-account') && document.getElementById('screen-account').classList.contains('active')) renderAccount();
   const activeScreen = document.querySelector('.screen.active');
   if (activeScreen && activeScreen.id === 'screen-due') renderDueList();
   if (activeScreen && activeScreen.id === 'screen-search') doSearch();
@@ -1010,6 +1182,9 @@ onSnapshot(q, (snapshot) => {
     }
   }
   if (activeScreen && activeScreen.id === 'screen-reports') renderReports();
+  if (activeScreen && activeScreen.id === 'screen-customers') renderCustomers();
+  if (activeScreen && activeScreen.id === 'screen-account') renderAccount();
+  if (document.getElementById('cust-overlay').style.display === 'flex') renderCustomerDetail();
   if (activeScreen && activeScreen.id === 'screen-bank') { refreshBankSummary(); renderBankList(); }
 }, (err) => {
   console.warn('Firestore snapshot error:', err.code);
@@ -1065,7 +1240,7 @@ window.switchScreen = function(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
-  document.getElementById('nav-' + name).classList.add('active');
+  (document.getElementById('nav-' + name) || document.getElementById('nav-account')).classList.add('active');
   if (name === 'due') renderDueList();
 }
 
@@ -1095,12 +1270,13 @@ function refreshDashboard() {
   const cont = document.getElementById('dash-recent');
   cont.innerHTML = recent.length === 0 ? emptyState('No loans yet. Tap + New Loan to begin.') :
     recent.map(l => loanCard(l, true)).join('');
+  renderProfitCard();
 }
 
 function updateBadge() {
   const urgent = allLoans.filter(l=>l.status==='ACTIVE'&&['overdue','critical'].includes(loanStatus(l))).length;
   const badge = document.getElementById('due-badge-nav');
-  badge.textContent = urgent; badge.style.display = urgent > 0 ? 'block' : 'none';
+  if (badge) { badge.textContent = urgent; badge.style.display = urgent > 0 ? 'block' : 'none'; }
 }
 
 // ── LOAN CARD ──────────────────────────────────────────────────────────────
@@ -1429,23 +1605,11 @@ window.confirmDeletePayment = async function(id, pid) {
 window.printReceipt = function(id) {
   const l = allLoans.find(x => x.firestoreId === id);
   if (!l) return;
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow pop-ups to print the receipt', 'error'); return; }
   const rate = Number(l.rate) || 0;
-  const row = (k, v) => `<tr><td class="k">${k}</td><td>${v}</td></tr>`;
   const released = l.status === 'RELEASED';
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill ${esc(String(l.receiptId))}</title>
-  <style>
-    body{font-family:Arial,Helvetica,sans-serif;color:#111;max-width:420px;margin:24px auto;padding:0 16px}
-    h1{margin:0;font-size:22px;text-align:center} .sub{text-align:center;font-size:12px;color:#555;margin-bottom:14px}
-    h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-align:center;border-top:2px solid #111;border-bottom:1px solid #111;padding:6px 0;margin:10px 0}
-    table{width:100%;border-collapse:collapse;font-size:14px} td{padding:7px 4px;border-bottom:1px dashed #bbb;vertical-align:top}
-    td.k{color:#555;width:38%} .amt{font-size:18px;font-weight:700}
-    .note{font-size:11px;color:#444;margin-top:14px;line-height:1.5}
-    .sig{display:flex;justify-content:space-between;margin-top:46px;font-size:11px;color:#444}
-    .sig div{border-top:1px solid #111;padding-top:4px;width:44%;text-align:center}
-  </style></head><body>
-    <h1>Mahadev Pawn</h1><div class="sub">Gold Lending</div>
+  const row = (k, v) => `<tr><td class="k">${k}</td><td>${v}</td></tr>`;
+  document.getElementById('receipt-paper').innerHTML = `
+    <h1>Mahadev Pawn</h1><div class="rc-sub">Gold Lending</div>
     <h2>${released ? 'Loan released — receipt' : 'Loan receipt'}</h2>
     <table>
       ${row('Bill no.', esc(String(l.receiptId)))}
@@ -1454,61 +1618,546 @@ window.printReceipt = function(id) {
       ${row('Phone', esc(l.phone || '—'))}
       ${row('Items', esc(l.items || '—'))}
       ${row('Metal / weight', esc(l.metal || 'gold') + ' · ' + Number(l.weight).toFixed(2) + ' g')}
-      ${row('Loan amount', '<span class="amt">' + fmtMoneyFull(l.amount) + '</span>')}
+      ${row('Loan amount', '<span class="rc-amt">' + fmtMoneyFull(l.amount) + '</span>')}
       ${rate > 0 ? row('Interest', rate + '% per month') : ''}
-      ${released ? row('Released on', fmtDate(l.releaseDate)) + row('Amount received', '<span class="amt">' + fmtMoneyFull(l.releaseAmount) + '</span>') : ''}
+      ${released ? row('Released on', fmtDate(l.releaseDate)) + row('Amount received', '<span class="rc-amt">' + fmtMoneyFull(l.releaseAmount) + '</span>') : ''}
     </table>
-    <div class="note">${released ? 'Ornaments returned against this bill. Thank you.' : 'Please preserve this receipt carefully. It must be produced to release your ornaments.'}</div>
-    <div class="sig"><div>Customer signature</div><div>For Mahadev Pawn</div></div>
-    <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
-  </body></html>`);
-  w.document.close();
+    <div class="rc-note">${released ? 'Ornaments returned against this bill. Thank you.' : 'Please preserve this receipt carefully. It must be produced to release your ornaments.'}</div>
+    <div class="rc-sig"><div>Customer signature</div><div>For Mahadev Pawn</div></div>`;
+  document.getElementById('receipt-scroll').scrollTop = 0;
+  document.getElementById('receipt-overlay').style.display = 'flex';
 }
 
-// ── CSV EXPORT ────────────────────────────────────────────────────────────
-window.openExportModal = function() {
-  showModal(`
-    <div class="modal-title">Export to CSV</div>
-    <div class="form-section">
-      <div class="input-row">
-        <div class="input-group"><label class="lbl">Loan date from</label><input type="date" id="ex-from"></div>
-        <div class="input-group"><label class="lbl">Loan date to</label><input type="date" id="ex-to"></div>
+window.closeReceipt = function() {
+  document.getElementById('receipt-overlay').style.display = 'none';
+}
+
+// ── CUSTOMERS ─────────────────────────────────────────────────────────────
+// A customer is every loan that shares the same (case/space-insensitive) name.
+// Unknown phones are often entered as 9999999999, so those are treated as "no phone".
+const normName = n => (n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const isPlaceholderPhone = p => !p || /^(\d)\1{9}$/.test(String(p));
+const encKey = k => encodeURIComponent(k).replace(/'/g, '%27');
+const capName = n => n.trim().replace(/\s+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+
+let _custCache = { src: null, val: [] };
+function buildCustomers() {
+  if (_custCache.src === allLoans) return _custCache.val;
+  const map = {};
+  allLoans.forEach(l => {
+    const key = normName(l.name);
+    if (!key) return;
+    (map[key] = map[key] || { key, loans: [] }).loans.push(l);
+  });
+  const out = Object.values(map).map(c => {
+    c.loans.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const real = c.loans.find(l => !isPlaceholderPhone(l.phone));
+    c.name = c.loans[0].name;
+    c.hasRealPhone = !!real;
+    c.phone = real ? real.phone : (c.loans[0].phone || '');
+    c.phones = [...new Set(c.loans.map(l => l.phone).filter(p => !isPlaceholderPhone(p)))];
+    c.allPhones = [...new Set(c.loans.map(l => l.phone).filter(Boolean))];
+    const act = c.loans.filter(l => l.status === 'ACTIVE');
+    c.active = act.length;
+    c.exposure = act.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+    c.total = c.loans.length;
+    c.last = c.loans[0].date || '';
+    return c;
+  });
+  _custCache = { src: allLoans, val: out };
+  return out;
+}
+
+let custFilter = 'all', custLimit = 100, currentCustKey = null, _cuT = null;
+
+window.debouncedCustSearch = function() {
+  clearTimeout(_cuT);
+  _cuT = setTimeout(() => { custLimit = 100; renderCustomers(); }, 200);
+}
+
+window.resetCustLimit = function() { custLimit = 100; renderCustomers(); }
+window.moreCustomers = function() { custLimit += 100; renderCustomers(); }
+
+window.setCustFilter = function(f) {
+  custFilter = f; custLimit = 100;
+  ['all', 'active', 'nophone'].forEach(id => document.getElementById('cuf-' + id).classList.toggle('active', id === f));
+  renderCustomers();
+}
+
+window.renderCustomers = function() {
+  const cont = document.getElementById('cu-list');
+  if (!cont) return;
+  const q = (document.getElementById('cu-search').value || '').trim().toLowerCase();
+  const sort = document.getElementById('cu-sort').value;
+  let list = buildCustomers();
+  if (custFilter === 'active') list = list.filter(c => c.active > 0);
+  else if (custFilter === 'nophone') list = list.filter(c => !c.hasRealPhone);
+
+  const billHits = {};
+  if (q) {
+    list = list.filter(c => {
+      let hit = c.key.includes(q) || c.allPhones.some(p => p.includes(q));
+      const bills = c.loans.filter(l => String(l.receiptId).toLowerCase().includes(q));
+      if (bills.length) { billHits[c.key] = bills; hit = true; }
+      return hit;
+    });
+  }
+  list = list.slice();
+  if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === 'exposure') list.sort((a, b) => b.exposure - a.exposure);
+  else if (sort === 'recent') list.sort((a, b) => b.last.localeCompare(a.last));
+  else if (sort === 'loans') list.sort((a, b) => b.total - a.total);
+
+  document.getElementById('cu-count').textContent = `${list.length}`;
+  if (!list.length) {
+    cont.innerHTML = emptyState(q ? `No customers matching "${esc(q)}".` : 'No customers yet. They appear here as you add loans.');
+    return;
+  }
+  const shown = list.slice(0, custLimit);
+  cont.innerHTML = shown.map(c => {
+    const chips = (/^\d+$/.test(q) && billHits[c.key])
+      ? `<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">${billHits[c.key].slice(0, 3).map(l => `<span class="rpt-tag" style="font-family:var(--mono)" onclick="event.stopPropagation();openDetail('${l.firestoreId}')">Bill ${esc(String(l.receiptId))}</span>`).join('')}</div>` : '';
+    return `<div class="cu-row" onclick="openCustomer('${encKey(c.key)}')">
+      <div class="avatar" style="width:38px;height:38px;font-size:12px">${initials(c.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+        <div style="font-size:11px;margin-top:2px;color:var(--text3)">${c.hasRealPhone ? `<span style="font-family:var(--mono)">${esc(c.phone)}</span>` : '<span style="color:var(--amber)">No phone</span>'} · ${c.total} loan${c.total === 1 ? '' : 's'}</div>
+        ${chips}
       </div>
-      <div class="input-group">
-        <label class="lbl">Include</label>
-        <select id="ex-status"><option value="all">All loans</option><option value="ACTIVE">Active only</option><option value="RELEASED">Released only</option></select>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:var(--mono);font-size:13px;color:${c.active ? 'var(--gold)' : 'var(--text3)'}">${c.active ? fmtMoneyFull(c.exposure) : '—'}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">${c.active} active</div>
+      </div>
+    </div>`;
+  }).join('') + (list.length > custLimit
+    ? `<div class="btn ghost" style="margin:4px 0 8px" onclick="moreCustomers()">Show more (${list.length - custLimit} left)</div>` : '');
+}
+
+window.openCustomer = function(enc) {
+  currentCustKey = decodeURIComponent(enc);
+  document.getElementById('cust-overlay').style.display = 'flex';
+  renderCustomerDetail();
+  document.getElementById('cust-body').scrollTop = 0;
+}
+
+window.closeCustomer = function() {
+  document.getElementById('cust-overlay').style.display = 'none';
+  currentCustKey = null;
+}
+
+function renderCustomerDetail() {
+  const c = buildCustomers().find(x => x.key === currentCustKey);
+  if (!c) { closeCustomer(); return; }
+  document.getElementById('cust-title').textContent = c.name;
+  const act = c.loans.filter(l => l.status === 'ACTIVE');
+  const unrated = act.filter(l => !(Number(l.rate) > 0)).length;
+  const dueToday = act.reduce((s, l) => s + (Number(l.rate) > 0 ? calcDue(l).total : (Number(l.amount) || 0)), 0);
+  const phoneLine = c.hasRealPhone
+    ? `<div style="font-family:var(--mono);font-size:14px;color:var(--text)">${esc(c.phone)}</div>${c.phones.length > 1 ? `<div style="font-size:10px;color:var(--text3);margin-top:2px">Also on older loans: ${c.phones.filter(p => p !== c.phone).map(esc).join(', ')}</div>` : ''}`
+    : `<div style="font-size:13px;color:var(--amber)">No phone on file</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Tap Edit to add one</div>`;
+  const rows = c.loans.map(l => {
+    const rel = l.status === 'RELEASED';
+    const d = !rel && Number(l.rate) > 0 ? calcDue(l) : null;
+    return `<div class="tl-item" onclick="openDetail('${l.firestoreId}')">
+      <div><div class="tl-bill">${esc(String(l.receiptId))}</div><div class="tl-date">${fmtDate(l.date)} · ${Number(l.weight).toFixed(1)}g${l.metal && l.metal !== 'gold' ? ' · ' + esc(l.metal) : ''}</div></div>
+      <div><div class="tl-amt">${fmtMoneyFull(l.amount)}</div>
+        <div style="text-align:right"><span class="tl-pill ${rel ? 'released' : 'active'}">${rel ? 'Released' : 'Active'}</span></div>
+        ${d ? `<div style="font-size:10px;color:var(--text3);text-align:right;margin-top:2px">due ${fmtMoneyFull(d.total)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cust-body').innerHTML = `
+    <div class="card" style="display:flex;align-items:center;gap:14px">
+      <div class="avatar" style="width:48px;height:48px;font-size:15px">${initials(c.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:16px;font-weight:500;color:var(--text)">${esc(c.name)}</div>
+        <div style="margin-top:4px">${phoneLine}</div>
       </div>
     </div>
-    <p style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.5">Leave the dates empty to export everything. The file opens in Excel or Google Sheets.</p>
+    ${c.hasRealPhone ? `<div class="card-actions" style="margin-top:-4px">
+      <a class="btn ghost" href="tel:${esc(c.phone)}"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call</a>
+      <a class="btn wa" href="https://wa.me/91${esc(c.phone)}" target="_blank"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>WhatsApp</a>
+    </div>` : ''}
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Active loans</div><div class="stat-val">${c.active}</div><div class="stat-sub">of ${c.total} total</div></div>
+      <div class="stat"><div class="stat-label">Active amount</div><div class="stat-val">${fmtMoney(c.exposure)}</div><div class="stat-sub">principal</div></div>
+      <div class="stat" style="grid-column:span 2"><div class="stat-label">Due today (principal + interest)</div><div class="stat-val">${fmtMoneyFull(dueToday)}</div><div class="stat-sub">${unrated ? unrated + ' active loan' + (unrated === 1 ? '' : 's') + ' without a rate counted at principal only' : 'all active loans included'}</div></div>
+    </div>
+    <button class="submit-btn" onclick="startLoanFor('${encKey(c.key)}')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New loan for ${esc(c.name.split(' ')[0])}
+    </button>
+    <div class="sec-label">Loan history</div>
+    <div class="cust-card">${rows}</div>`;
+}
+
+window.startLoanFor = function(enc) {
+  const c = buildCustomers().find(x => x.key === decodeURIComponent(enc));
+  if (!c) return;
+  closeCustomer();
+  switchScreen('newloan');
+  document.getElementById('f-name').value = c.name;
+  if (c.hasRealPhone) document.getElementById('f-phone').value = c.phone;
+  onNameInput(); hideCustSuggest();
+  setTimeout(() => { const w = document.getElementById('f-id'); if (w) w.focus(); }, 150);
+}
+
+// ── edit a customer: updates every loan they have ─────────────────────────
+let _pendingEdit = null;
+
+window.openCustomerEdit = function() {
+  const c = buildCustomers().find(x => x.key === currentCustKey);
+  if (!c) return;
+  showModal(`
+    <div class="modal-title">Edit customer</div>
+    <div class="form-section">
+      <div class="input-group">
+        <label class="lbl">Name</label>
+        <input type="text" id="ce-name" value="${esc(c.name)}" autocorrect="off" autocomplete="off">
+        <div class="error-msg" id="ce-err-name"></div>
+      </div>
+      <div class="input-group">
+        <label class="lbl">Phone number</label>
+        <input type="tel" id="ce-phone" value="${c.hasRealPhone ? esc(c.phone) : ''}" maxlength="10" inputmode="numeric" placeholder="10-digit" oninput="this.value=this.value.replace(/\\D/g,'')">
+        <div class="error-msg" id="ce-err-phone"></div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--text3);line-height:1.6;margin-top:12px">Changes apply to all <strong style="color:var(--text2)">${c.total}</strong> loan${c.total === 1 ? '' : 's'} for this customer, and are used to auto-fill new loans.</p>
     <div class="modal-actions">
       <div class="btn ghost" style="flex:1" onclick="closeModal()">Cancel</div>
-      <div class="btn primary" style="flex:1" onclick="runExport()">Download</div>
+      <div class="btn primary" style="flex:1" onclick="saveCustomerEdit()">Save</div>
     </div>`);
 }
 
-window.runExport = function() {
-  const from = document.getElementById('ex-from').value, to = document.getElementById('ex-to').value;
-  const st = document.getElementById('ex-status').value;
-  const list = allLoans.filter(l => (st === 'all' || l.status === st) && (!from || l.date >= from) && (!to || l.date <= to))
-                       .sort((a, b) => a.date.localeCompare(b.date));
-  if (!list.length) { toast('No loans match those filters', 'error'); return; }
-  const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const head = ['Bill ID','Loan date','Customer','Phone','Items','Metal','Weight (g)','Principal','Rate (% / month)','Principal outstanding','Interest accrued','Interest paid','Interest due','Total due','Status','Vault','Release date','Amount collected','Payments received'];
-  const rows = list.map(l => {
-    const rel = l.status === 'RELEASED';
-    const d = calcDue(l, rel && l.releaseDate ? l.releaseDate : today());
-    const paid = (l.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    return [l.receiptId, l.date, l.name, l.phone, l.items || '', l.metal || 'gold', Number(l.weight).toFixed(2), l.amount, Number(l.rate) || 0,
-            rel ? 0 : d.principal, d.interest, d.interestPaid, rel ? 0 : d.interestDue, rel ? 0 : d.total,
-            l.status, l.vault || '', l.releaseDate || '', rel ? l.releaseAmount : '', paid].map(q).join(',');
+window.saveCustomerEdit = function() {
+  const c = buildCustomers().find(x => x.key === currentCustKey);
+  if (!c) return;
+  const name = capName(document.getElementById('ce-name').value);
+  const phone = document.getElementById('ce-phone').value.trim();
+  let ok = true;
+  const err = (id, m) => { const e = document.getElementById(id); e.textContent = m; e.style.display = m ? 'block' : 'none'; if (m) ok = false; };
+  err('ce-err-name', name.length < 2 ? 'Enter a valid name (min 2 characters).' : '');
+  err('ce-err-phone', !/^\d{10}$/.test(phone) ? 'Must be exactly 10 digits.' : '');
+  if (!ok) return;
+  _pendingEdit = { name, phone };
+  const newKey = normName(name);
+  const clash = newKey !== c.key ? buildCustomers().find(x => x.key === newKey) : null;
+  if (clash) {
+    showModal(`
+      <div class="modal-title">Merge with existing customer?</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">A customer named <strong style="color:var(--text)">${esc(clash.name)}</strong> already exists with ${clash.total} loan${clash.total === 1 ? '' : 's'}. Saving will combine both into one customer.</p>
+      <div class="modal-actions">
+        <div class="btn ghost" style="flex:1" onclick="closeModal()">Cancel</div>
+        <div class="btn primary" style="flex:1" onclick="applyCustomerEdit()">Merge &amp; save</div>
+      </div>`);
+    return;
+  }
+  applyCustomerEdit();
+}
+
+window.applyCustomerEdit = async function() {
+  const c = buildCustomers().find(x => x.key === currentCustKey);
+  if (!c || !_pendingEdit) return;
+  const { name, phone } = _pendingEdit;
+  const targets = c.loans.filter(l => l.name !== name || l.phone !== phone);
+  closeModal();
+  if (!targets.length) { toast('No changes to save'); return; }
+  toast(`Updating ${targets.length} loan${targets.length === 1 ? '' : 's'}…`);
+  try {
+    setSyncStatus('syncing');
+    for (let i = 0; i < targets.length; i += 20) {
+      await Promise.all(targets.slice(i, i + 20).map(l => updateDoc(doc(db, 'loans', l.firestoreId), { name, phone })));
+    }
+    // keep bank pledge records that point at these bills in step
+    const bills = new Set(c.loans.map(l => String(l.receiptId)));
+    await Promise.all(allBankPledges.filter(p => p.pawnBillId && bills.has(String(p.pawnBillId)) && p.linkedCustomer !== name)
+      .map(p => updateDoc(doc(db, 'bankpledges', p.pledgeId), { linkedCustomer: name })));
+    currentCustKey = normName(name);
+    _pendingEdit = null;
+    toast('Customer updated', 'success');
+    setTimeout(() => { renderCustomerDetail(); renderCustomers(); }, 400);
+  } catch(e) {
+    console.error('applyCustomerEdit error:', e);
+    toast(e.code === 'permission-denied' ? 'Permission denied — check Firestore rules' : 'Some loans could not be updated', 'error');
+  }
+}
+
+// ── auto-fill on the New Loan form ────────────────────────────────────────
+let _sug = [];
+
+window.hideCustSuggest = function() {
+  const b = document.getElementById('cust-suggest');
+  if (b) b.style.display = 'none';
+}
+
+function updateCustHint(exact) {
+  const el = document.getElementById('cust-hint');
+  if (!el) return;
+  if (!exact) { el.style.display = 'none'; return; }
+  const ph = (document.getElementById('f-phone').value || '').trim();
+  let html = `<span style="color:var(--green)">✓ Existing customer</span> · ${exact.active} active loan${exact.active === 1 ? '' : 's'} · ${fmtMoneyFull(exact.exposure)} outstanding`;
+  if (exact.hasRealPhone && /^\d{10}$/.test(ph) && ph !== exact.phone) html += `<br><span style="color:var(--amber)">Phone on file is ${esc(exact.phone)} — different from what you typed.</span>`;
+  el.innerHTML = html; el.style.color = 'var(--text3)'; el.style.display = 'block';
+}
+
+window.onNameInput = function() {
+  const q = normName(document.getElementById('f-name').value);
+  const all = buildCustomers();
+  const exact = q ? all.find(c => c.key === q) : null;
+  if (exact && exact.hasRealPhone) {
+    const ph = document.getElementById('f-phone');
+    if (!ph.value.trim()) ph.value = exact.phone;
+  }
+  updateCustHint(exact);
+  const box = document.getElementById('cust-suggest');
+  if (!q || exact) { hideCustSuggest(); return; }
+  _sug = all.filter(c => c.key.includes(q))
+    .sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.last.localeCompare(a.last))
+    .slice(0, 6);
+  if (!_sug.length) { hideCustSuggest(); return; }
+  box.innerHTML = _sug.map((c, i) => `<div class="sug-item" onclick="pickCustomer(${i})">
+    <div><div class="sug-name">${esc(c.name)}</div><div class="sug-meta">${c.active} active · ${c.total} total loan${c.total === 1 ? '' : 's'}</div></div>
+    <div class="sug-phone">${c.hasRealPhone ? esc(c.phone) : 'no phone'}</div></div>`).join('');
+  box.style.display = 'block';
+}
+
+window.pickCustomer = function(i) {
+  const c = _sug[i];
+  if (!c) return;
+  document.getElementById('f-name').value = c.name;
+  if (c.hasRealPhone) document.getElementById('f-phone').value = c.phone;
+  hideCustSuggest();
+  updateCustHint(c);
+  const w = document.getElementById('f-weight'); if (w) w.focus();
+}
+
+window.onPhoneInput = function() {
+  const ph = document.getElementById('f-phone');
+  ph.value = ph.value.replace(/\D/g, '');
+  const nameEl = document.getElementById('f-name');
+  if (ph.value.length === 10 && !isPlaceholderPhone(ph.value) && !nameEl.value.trim()) {
+    const hit = buildCustomers().find(c => c.phones.includes(ph.value));
+    if (hit) nameEl.value = hit.name;
+  }
+  const q = normName(nameEl.value);
+  updateCustHint(q ? buildCustomers().find(c => c.key === q) : null);
+}
+
+// ── MONEY EVENTS (basis for interest earned) ──────────────────────────────
+// Every loan produces: one "loan given" (cash out), any payments, and a release (cash in).
+// Interest earned = the interest part of cash actually received. On release, the amount
+// collected is split: principal still outstanding first, the rest is interest.
+let _txCache = { src: null, ev: [], byLoan: {} };
+function buildTxns() {
+  if (_txCache.src === allLoans) return _txCache;
+  const ev = [], byLoan = {};
+  const push = e => {
+    ev.push(e);
+    const b = byLoan[e.loan.firestoreId] || (byLoan[e.loan.firestoreId] = { interest: 0, collected: 0 });
+    b.interest += e.interest; b.collected += e.in;
+  };
+  allLoans.forEach(l => {
+    if (!l.date) return;
+    push({ date: l.date, type: 'loan', loan: l, out: Number(l.amount) || 0, in: 0, principal: 0, interest: 0 });
+    (l.payments || []).forEach(p => {
+      if (!p || !p.date) return;
+      const a = Number(p.amount) || 0, isP = p.type === 'principal';
+      push({ date: p.date, type: isP ? 'principal' : 'interest', loan: l, out: 0, in: a, principal: isP ? a : 0, interest: isP ? 0 : a });
+    });
+    if (l.status === 'RELEASED' && l.releaseDate) {
+      const a = Number(l.releaseAmount) || 0;
+      const pp = Math.min(a, calcDue(l, l.releaseDate).principal);
+      push({ date: l.releaseDate, type: 'release', loan: l, out: 0, in: a, principal: pp, interest: a - pp });
+    }
   });
-  const csv = '\uFEFF' + head.map(q).join(',') + '\n' + rows.join('\n');
+  const ord = { loan: 0, interest: 1, principal: 1, release: 2 };
+  ev.sort((a, b) => a.date.localeCompare(b.date) || ord[a.type] - ord[b.type] || (Number(a.loan.receiptId) || 0) - (Number(b.loan.receiptId) || 0));
+  _txCache = { src: allLoans, ev, byLoan };
+  return _txCache;
+}
+const TX_LABEL = { loan: 'Loan given', interest: 'Interest received', principal: 'Part payment', release: 'Released' };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+// ── HOME: interest & profit card ──────────────────────────────────────────
+function renderProfitCard() {
+  const elM = document.getElementById('pf-month');
+  if (!elM) return;
+  const ev = buildTxns().ev, now = new Date();
+  const mStart = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
+  const pStart = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const pEnd   = ymd(new Date(now.getFullYear(), now.getMonth(), 0));
+  const fyStart = ymd(new Date(now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1, 3, 1));
+  const sum = (a, b, f) => ev.reduce((s, e) => (e.date >= a && e.date <= b) ? s + e[f] : s, 0);
+  const HI = '9999-12-31';
+  const month = sum(mStart, HI, 'interest'), prev = sum(pStart, pEnd, 'interest');
+  elM.textContent = fmtMoneyFull(month);
+  const d = delta(month, prev), dEl = document.getElementById('pf-delta');
+  dEl.className = 'rpt-kpi-delta ' + d.cls;
+  dEl.textContent = prev > 0 ? d.txt + ' vs last month' : '';
+  document.getElementById('pf-fy').textContent  = fmtMoneyFull(sum(fyStart, HI, 'interest'));
+  document.getElementById('pf-all').textContent = fmtMoneyFull(sum('0000-01-01', HI, 'interest'));
+  document.getElementById('pf-collected').textContent = fmtMoneyFull(sum(mStart, HI, 'in'));
+  const act = allLoans.filter(l => l.status === 'ACTIVE');
+  const rated = act.filter(l => Number(l.rate) > 0), unrated = act.length - rated.length;
+  document.getElementById('pf-accrued').textContent = fmtMoneyFull(rated.reduce((s, l) => s + calcDue(l).interestDue, 0));
+  document.getElementById('pf-note').textContent =
+    'Interest income actually received. Bank interest cost is not tracked, so this is not net of bank charges.' +
+    (unrated ? ` ${unrated} active loan${unrated === 1 ? ' has' : 's have'} no rate and ${unrated === 1 ? 'is' : 'are'} left out of "accrued" (Account → Set interest rate on old loans).` : '');
+}
+
+// ── REPORTS: date range ───────────────────────────────────────────────────
+let rptFrom = '', rptTo = '', rptPreset = 'month', rptRows = 100, _rptInit = false;
+
+function applyPreset(p) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  rptPreset = p;
+  if (p === 'month')      { rptFrom = ymd(new Date(y, m, 1));     rptTo = ymd(n); }
+  else if (p === 'last')  { rptFrom = ymd(new Date(y, m - 1, 1)); rptTo = ymd(new Date(y, m, 0)); }
+  else if (p === 'q3')    { rptFrom = ymd(new Date(y, m - 2, 1)); rptTo = ymd(n); }
+  else if (p === 'fy')    { rptFrom = ymd(new Date(m >= 3 ? y : y - 1, 3, 1)); rptTo = ymd(n); }
+  else                    { rptFrom = ''; rptTo = ''; }
+}
+function syncRangeInputs() {
+  document.getElementById('rp-from').value = rptFrom;
+  document.getElementById('rp-to').value = rptTo;
+  ['month','last','q3','fy','all'].forEach(k => document.getElementById('rpp-' + k).classList.toggle('active', k === rptPreset));
+  document.getElementById('rp-err').style.display = 'none';
+}
+function ensureRange() { if (!_rptInit) { _rptInit = true; applyPreset('month'); } syncRangeInputs(); }
+
+window.setRangePreset = function(p) { applyPreset(p); rptRows = 100; syncRangeInputs(); renderReports(); }
+
+window.onRangeInput = function() {
+  const f = document.getElementById('rp-from').value, t = document.getElementById('rp-to').value;
+  const err = document.getElementById('rp-err');
+  if (f && t && f > t) { err.textContent = 'The start date is after the end date.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  rptFrom = f; rptTo = t; rptPreset = 'custom'; rptRows = 100;
+  ['month','last','q3','fy','all'].forEach(k => document.getElementById('rpp-' + k).classList.remove('active'));
+  renderReports();
+}
+window.moreRows = function() { rptRows += 100; renderReports(); }
+
+const inRange = d => !!d && (!rptFrom || d >= rptFrom) && (!rptTo || d <= rptTo);
+function rangeLabel() {
+  const f = s => fmtDate(s);
+  if (!rptFrom && !rptTo) return 'All time';
+  return `${rptFrom ? f(rptFrom) : 'Start'} – ${rptTo ? f(rptTo) : 'Today'}`;
+}
+
+function periodKpis() {
+  const ev = buildTxns().ev.filter(e => inRange(e.date));
+  const given = ev.filter(e => e.type === 'loan');
+  const out = ev.reduce((s, e) => s + e.out, 0), inn = ev.reduce((s, e) => s + e.in, 0);
+  const tile = (v, l, col) => `<div class="rpt-kpi"><div class="rpt-kpi-val" style="${col ? 'color:' + col : ''}">${v}</div><div class="rpt-kpi-lbl">${l}</div></div>`;
+  return `<div class="sec-label">${esc(rangeLabel())}</div>
+    <div class="rpt-kpi-row">${tile(given.length, 'Loans given')}${tile(fmtMoneyFull(out), 'Lent out')}${tile(fmtMoneyFull(inn), 'Collected')}</div>
+    <div class="rpt-kpi-row">${tile(ev.filter(e => e.type === 'release').length, 'Released')}${tile(fmtMoneyFull(ev.reduce((s, e) => s + e.interest, 0)), 'Interest earned', 'var(--green)')}${tile(fmtMoneyFull(inn - out), 'Net cash', inn - out >= 0 ? 'var(--green)' : 'var(--red)')}</div>`;
+}
+
+const dlBtn = kind => `<div class="btn primary" style="flex:none;padding:12px" onclick="downloadReport('${kind}')"><svg viewBox="0 0 24 24" style="stroke:#1A1208"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download sheet (CSV)</div>`;
+const moreBtn = (shown, total) => total > shown ? `<div class="btn ghost" style="flex:none;margin-top:10px" onclick="moreRows()">Show more (${total - shown} left)</div>` : '';
+const noteLine = (shown, total) => `<div style="font-size:10px;color:var(--text3);margin-top:8px">Showing ${shown} of ${total}${total > shown ? ' — the download has all rows' : ''}</div>`;
+
+// ── Loans tab: loans issued in the period ─────────────────────────────────
+function loansInRange() {
+  return allLoans.filter(l => inRange(l.date)).sort((a, b) => a.date.localeCompare(b.date) || (Number(a.receiptId) || 0) - (Number(b.receiptId) || 0));
+}
+function buildLoansReport() {
+  const list = loansInRange(), by = buildTxns().byLoan, shown = list.slice(0, rptRows);
+  const rows = shown.map(l => {
+    const rel = l.status === 'RELEASED';
+    return `<tr onclick="openDetail('${l.firestoreId}')" style="cursor:pointer">
+      <td class="mono">${esc(String(l.receiptId))}</td><td>${fmtDate(l.date)}</td><td>${esc(l.name)}</td>
+      <td>${Number(l.weight).toFixed(2)}</td><td class="mono">${fmtMoneyFull(l.amount)}</td>
+      <td><span class="rpt-tag ${rel ? 'green' : 'amber'}">${rel ? 'Released' : 'Active'}</span></td>
+      <td class="mono" style="color:var(--green)">${fmtMoneyFull((by[l.firestoreId] || {}).interest || 0)}</td></tr>`;
+  }).join('');
+  const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
+      <tr><th>Bill</th><th>Date</th><th>Customer</th><th>Wt (g)</th><th>Principal</th><th>Status</th><th>Interest earned</th></tr>${rows}</table></div>
+      ${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
+    : emptyState('No loans were issued in this period.');
+  return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('loans') : ''}${body}</div>`;
+}
+
+// ── Transactions tab: loans given, payments and releases in the period ────
+function txnsInRange() { return buildTxns().ev.filter(e => inRange(e.date)); }
+function buildTxnsReport() {
+  const list = txnsInRange(), shown = list.slice(0, rptRows);
+  const tagCls = { loan: 'amber', interest: 'green', principal: 'green', release: 'green' };
+  const rows = shown.map(e => `<tr onclick="openDetail('${e.loan.firestoreId}')" style="cursor:pointer">
+      <td>${fmtDate(e.date)}</td><td><span class="rpt-tag ${tagCls[e.type]}">${TX_LABEL[e.type]}</span></td>
+      <td class="mono">${esc(String(e.loan.receiptId))}</td><td>${esc(e.loan.name)}</td>
+      <td class="mono" style="color:var(--amber)">${e.out ? fmtMoneyFull(e.out) : ''}</td>
+      <td class="mono" style="color:var(--green)">${e.in ? fmtMoneyFull(e.in) : ''}</td></tr>`).join('');
+  const tOut = list.reduce((s, e) => s + e.out, 0), tIn = list.reduce((s, e) => s + e.in, 0);
+  const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
+      <tr><th>Date</th><th>Type</th><th>Bill</th><th>Customer</th><th>Out</th><th>In</th></tr>${rows}
+      <tr class="tot"><td colspan="4">Total for period (${list.length} entries)</td><td class="mono">${fmtMoneyFull(tOut)}</td><td class="mono">${fmtMoneyFull(tIn)}</td></tr>
+      </table></div>${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
+    : emptyState('No loans, payments or releases in this period.');
+  return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('txns') : ''}${body}</div>`;
+}
+
+// ── Customers tab: customers with any activity in the period ──────────────
+function custsInRange() {
+  const m = {};
+  txnsInRange().forEach(e => {
+    const k = normName(e.loan.name); if (!k) return;
+    const r = m[k] || (m[k] = { key: k, given: 0, lent: 0, collected: 0, interest: 0 });
+    if (e.type === 'loan') { r.given++; r.lent += e.out; }
+    r.collected += e.in; r.interest += e.interest;
+  });
+  const byKey = {}; buildCustomers().forEach(c => byKey[c.key] = c);
+  return Object.values(m).map(r => {
+    const c = byKey[r.key];
+    return { ...r, name: c ? c.name : r.key, phone: c && c.hasRealPhone ? c.phone : '', active: c ? c.active : 0, exposure: c ? c.exposure : 0 };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+function buildCustsReport() {
+  const list = custsInRange(), shown = list.slice(0, rptRows);
+  const rows = shown.map(r => `<tr onclick="openCustomer('${encKey(r.key)}')" style="cursor:pointer">
+      <td>${esc(r.name)}</td><td class="mono">${r.phone ? esc(r.phone) : '<span style="color:var(--amber)">none</span>'}</td>
+      <td>${r.given}</td><td class="mono">${fmtMoneyFull(r.lent)}</td><td class="mono">${fmtMoneyFull(r.collected)}</td>
+      <td class="mono" style="color:var(--green)">${fmtMoneyFull(r.interest)}</td><td>${r.active}</td></tr>`).join('');
+  const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
+      <tr><th>Customer</th><th>Phone</th><th>Loans given</th><th>Lent</th><th>Collected</th><th>Interest earned</th><th>Active now</th></tr>${rows}</table></div>
+      ${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
+    : emptyState('No customer activity in this period.');
+  return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('custs') : ''}${body}</div>`;
+}
+
+// ── CSV download ──────────────────────────────────────────────────────────
+function csvDownload(name, head, rows) {
+  const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = '\uFEFF' + head.map(q).join(',') + '\n' + rows.map(r => r.map(q).join(',')).join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
-  a.href = url; a.download = 'mahadev-pawn-loans-' + today() + '.csv';
+  a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  closeModal(); toast(list.length + ' loans exported', 'success');
+  toast(rows.length + ' rows downloaded', 'success');
+}
+
+window.downloadReport = function(kind) {
+  const tag = (!rptFrom && !rptTo) ? 'all-time' : `${rptFrom || 'start'}_to_${rptTo || 'today'}`;
+  if (kind === 'loans') {
+    const by = buildTxns().byLoan;
+    csvDownload(`mahadev-pawn-loans_${tag}.csv`,
+      ['Bill ID','Loan date','Customer','Phone','Items','Metal','Weight (g)','Principal','Rate (% / month)','Status','Vault','Release date','Collected on release','Total collected','Interest earned','Interest accrued (not yet collected)','Principal outstanding'],
+      loansInRange().map(l => {
+        const rel = l.status === 'RELEASED', d = rel ? null : calcDue(l), b = by[l.firestoreId] || { interest: 0, collected: 0 };
+        return [l.receiptId, l.date, l.name, l.phone, l.items || '', l.metal || 'gold', Number(l.weight).toFixed(2), l.amount, Number(l.rate) || 0,
+                l.status, l.vault || '', l.releaseDate || '', rel ? l.releaseAmount : '', b.collected, b.interest, d ? d.interestDue : 0, d ? d.principal : 0];
+      }));
+  } else if (kind === 'txns') {
+    csvDownload(`mahadev-pawn-transactions_${tag}.csv`,
+      ['Date','Type','Bill ID','Customer','Phone','Out (loan given)','In (received)','Of which principal','Of which interest'],
+      txnsInRange().map(e => [e.date, TX_LABEL[e.type], e.loan.receiptId, e.loan.name, e.loan.phone, e.out || '', e.in || '', e.type === 'loan' ? '' : e.principal, e.type === 'loan' ? '' : e.interest]));
+  } else {
+    csvDownload(`mahadev-pawn-customers_${tag}.csv`,
+      ['Customer','Phone','Loans given in period','Amount lent','Collected in period','Interest earned','Active loans now','Active amount now'],
+      custsInRange().map(r => [r.name, r.phone, r.given, r.lent, r.collected, r.interest, r.active, r.exposure]));
+  }
 }
 
 // ── BULK RATE FOR OLD LOANS ───────────────────────────────────────────────
@@ -1814,6 +2463,7 @@ window.deleteLoan = async function(firestoreId) {
 
 // ── NEW LOAN SUBMIT ────────────────────────────────────────────────────────
 function clearLoanForm() {
+  const _h = document.getElementById('cust-hint'); if (_h) _h.style.display = 'none';
   ['f-id','f-phone','f-name','f-items','f-weight','f-amount'].forEach(id=>{
     document.getElementById(id).value='';
     document.getElementById(id).classList.remove('input-error');
@@ -2498,14 +3148,18 @@ window.confirmDeleteFromBills = async function(firestoreId) {
 }
 
 // ── REPORTS ────────────────────────────────────────────────────────────────
-let rptTab = 'monthly';
+let rptTab = 'loans';
 let rptMonthOffset = 0; // 0 = current month, -1 = last month etc
 
 window.switchRptTab = function(tab) {
-  rptTab = tab;
-  ['monthly','customers','health'].forEach(t => {
-    document.getElementById('rtab-' + t).classList.toggle('active', t === tab);
+  rptTab = tab; rptRows = 100;
+  ['loans','txns','custs','monthly','customers','health'].forEach(t => {
+    const el = document.getElementById('rtab-' + t);
+    if (el) el.classList.toggle('active', t === tab);
   });
+  const rng = document.getElementById('rpt-range');
+  if (rng) rng.style.display = ['loans','txns','custs'].includes(tab) ? 'block' : 'none';
+  ensureRange();
   renderReports();
 }
 
@@ -2517,6 +3171,9 @@ window.shiftMonth = function(dir) {
 function renderReports() {
   const cont = document.getElementById('rpt-body');
   if (!cont) return;
+  if (rptTab === 'loans')     cont.innerHTML = buildLoansReport();
+  if (rptTab === 'txns')      cont.innerHTML = buildTxnsReport();
+  if (rptTab === 'custs')     cont.innerHTML = buildCustsReport();
   if (rptTab === 'monthly')   cont.innerHTML = buildMonthlyReport();
   if (rptTab === 'customers') cont.innerHTML = buildCustomerReport();
   if (rptTab === 'health')    cont.innerHTML = buildHealthReport();
@@ -2889,10 +3546,41 @@ function buildHealthReport() {
 }
 
 // Patch switchScreen for reports
+// Due / Bank / Audit / Reports live under Account and get a Back bar.
+const SUB_SCREENS = { due: 'Due & reminders', bank: 'Bank pledges', audit: 'Audit', reports: 'Reports' };
+let _curScreen = 'dashboard', _subReturn = 'account';
 const _origSwitchForReports = window.switchScreen;
 window.switchScreen = function(name) {
+  if (name in SUB_SCREENS && !(_curScreen in SUB_SCREENS)) _subReturn = _curScreen === 'dashboard' ? 'dashboard' : 'account';
+  _curScreen = name;
   _origSwitchForReports(name);
-  if (name === 'reports') { rptTab = 'monthly'; ['monthly','customers','health'].forEach(t=>{ const el=document.getElementById('rtab-'+t); if(el) el.classList.toggle('active',t==='monthly'); }); renderReports(); }
+  const bar = document.getElementById('sub-bar');
+  if (name in SUB_SCREENS) {
+    document.getElementById('sub-title').textContent = SUB_SCREENS[name];
+    document.getElementById('sub-back-label').textContent = _subReturn === 'dashboard' ? 'Home' : 'Account';
+    bar.style.display = 'flex';
+  } else {
+    bar.style.display = 'none';
+  }
+  if (name === 'account') renderAccount();
+  if (name === 'customers') { custLimit = 100; renderCustomers(); }
+  if (name === 'reports') switchRptTab('loans');
+  const sc = document.querySelector('.screen.active'); if (sc) sc.scrollTop = 0;
+}
+window.subBack = function() { switchScreen(_subReturn); }
+
+window.renderAccount = function() {
+  const u = auth.currentUser;
+  const em = document.getElementById('acct-email'); if (em) em.textContent = u ? u.email : '';
+  const act = allLoans.filter(l => l.status === 'ACTIVE');
+  const over = act.filter(l => loanStatus(l) === 'overdue').length;
+  const crit = act.filter(l => loanStatus(l) === 'critical').length;
+  document.getElementById('acct-due-sub').textContent = (over || crit) ? `${over} overdue · ${crit} critical` : 'Nothing overdue right now';
+  const b = document.getElementById('acct-due-badge');
+  b.textContent = over + crit; b.style.display = (over + crit) ? 'inline-block' : 'none';
+  const tot = allBankPledges.reduce((s, x) => s + (Number(x.bankAmount) || 0), 0);
+  document.getElementById('acct-bank-sub').textContent = allBankPledges.length
+    ? `${allBankPledges.length} pledge${allBankPledges.length === 1 ? '' : 's'} · ${fmtMoneyFull(tot)} borrowed` : 'No bank pledges yet';
 }
 
 // ── BANK PLEDGE TRACKER ───────────────────────────────────────────────────
@@ -3208,7 +3896,7 @@ window.toggleLang = function() {
   // Nav item text nodes
   const navMap = {'nav-dashboard':['Dashboard','डैशबोर्ड'],'nav-newloan':['New Loan','नया ऋण'],
     'nav-due':['Due','देय'],'nav-reports':['Reports','रिपोर्ट'],
-    'nav-search':['Search','खोज'],'nav-audit':['Audit','ऑडिट']};
+    'nav-customers':['Customers','ग्राहक'],'nav-account':['Account','खाता'],'nav-audit':['Audit','ऑडिट']};
   Object.entries(navMap).forEach(([id,[en,hi]])=>{
     const el=document.getElementById(id);
     if(!el) return;
@@ -3305,6 +3993,7 @@ onAuthStateChanged(auth, (user) => {
       new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
     document.getElementById('f-date').value = today();
     document.getElementById('f-date').max   = today();
+    applyPreset('month'); syncRangeInputs();
     try { const r = localStorage.getItem('mp_rate'); if (r) document.getElementById('f-rate').value = r; } catch(e) {}
     const bkDate = document.getElementById('bk-date');
     if (bkDate) { bkDate.value = today(); bkDate.max = today(); }
