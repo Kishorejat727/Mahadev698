@@ -709,6 +709,7 @@ textarea{resize:none;height:64px;line-height:1.4}
           <div class="rpt-tab active" onclick="switchRptTab('loans')" id="rtab-loans">Loans</div>
           <div class="rpt-tab" onclick="switchRptTab('txns')" id="rtab-txns">Transactions</div>
           <div class="rpt-tab" onclick="switchRptTab('custs')" id="rtab-custs">Customers</div>
+          <div class="rpt-tab" onclick="switchRptTab('bank')" id="rtab-bank">Bank pledges</div>
           <div class="rpt-tab" onclick="switchRptTab('monthly')" id="rtab-monthly">Monthly</div>
           <div class="rpt-tab" onclick="switchRptTab('customers')" id="rtab-customers">Top customers</div>
           <div class="rpt-tab" onclick="switchRptTab('health')" id="rtab-health">Health</div>
@@ -2005,7 +2006,7 @@ function renderProfitCard() {
 }
 
 // ── REPORTS: date range ───────────────────────────────────────────────────
-let rptFrom = '', rptTo = '', rptPreset = 'month', rptRows = 100, _rptInit = false;
+let rptFrom = '', rptTo = '', rptPreset = 'all', rptRows = 100, _rptInit = false;
 
 function applyPreset(p) {
   const n = new Date(), y = n.getFullYear(), m = n.getMonth();
@@ -2022,7 +2023,7 @@ function syncRangeInputs() {
   ['month','last','q3','fy','all'].forEach(k => document.getElementById('rpp-' + k).classList.toggle('active', k === rptPreset));
   document.getElementById('rp-err').style.display = 'none';
 }
-function ensureRange() { if (!_rptInit) { _rptInit = true; applyPreset('month'); } syncRangeInputs(); }
+function ensureRange() { if (!_rptInit) { _rptInit = true; applyPreset('all'); } syncRangeInputs(); }
 
 window.setRangePreset = function(p) { applyPreset(p); rptRows = 100; syncRangeInputs(); renderReports(); }
 
@@ -2037,7 +2038,7 @@ window.onRangeInput = function() {
 }
 window.moreRows = function() { rptRows += 100; renderReports(); }
 
-const inRange = d => !!d && (!rptFrom || d >= rptFrom) && (!rptTo || d <= rptTo);
+const inRange = d => (!rptFrom && !rptTo) || (!!d && (!rptFrom || d >= rptFrom) && (!rptTo || d <= rptTo));
 function rangeLabel() {
   const f = s => fmtDate(s);
   if (!rptFrom && !rptTo) return 'All time';
@@ -2054,13 +2055,14 @@ function periodKpis() {
     <div class="rpt-kpi-row">${tile(ev.filter(e => e.type === 'release').length, 'Released')}${tile(fmtMoneyFull(ev.reduce((s, e) => s + e.interest, 0)), 'Interest earned', 'var(--green)')}${tile(fmtMoneyFull(inn - out), 'Net cash', inn - out >= 0 ? 'var(--green)' : 'var(--red)')}</div>`;
 }
 
+const emptyPeriod = msg => emptyState(msg) + ((rptFrom || rptTo) ? `<div class="btn ghost" style="flex:none;margin-top:4px" onclick="setRangePreset('all')">Show all time</div>` : '');
 const dlBtn = kind => `<div class="btn primary" style="flex:none;padding:12px" onclick="downloadReport('${kind}')"><svg viewBox="0 0 24 24" style="stroke:#1A1208"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download sheet (CSV)</div>`;
 const moreBtn = (shown, total) => total > shown ? `<div class="btn ghost" style="flex:none;margin-top:10px" onclick="moreRows()">Show more (${total - shown} left)</div>` : '';
 const noteLine = (shown, total) => `<div style="font-size:10px;color:var(--text3);margin-top:8px">Showing ${shown} of ${total}${total > shown ? ' — the download has all rows' : ''}</div>`;
 
 // ── Loans tab: loans issued in the period ─────────────────────────────────
 function loansInRange() {
-  return allLoans.filter(l => inRange(l.date)).sort((a, b) => a.date.localeCompare(b.date) || (Number(a.receiptId) || 0) - (Number(b.receiptId) || 0));
+  return allLoans.filter(l => inRange(l.date)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (Number(a.receiptId) || 0) - (Number(b.receiptId) || 0));
 }
 function buildLoansReport() {
   const list = loansInRange(), by = buildTxns().byLoan, shown = list.slice(0, rptRows);
@@ -2075,7 +2077,7 @@ function buildLoansReport() {
   const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
       <tr><th>Bill</th><th>Date</th><th>Customer</th><th>Wt (g)</th><th>Principal</th><th>Status</th><th>Interest earned</th></tr>${rows}</table></div>
       ${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
-    : emptyState('No loans were issued in this period.');
+    : emptyPeriod('No loans were issued in this period.');
   return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('loans') : ''}${body}</div>`;
 }
 
@@ -2094,7 +2096,7 @@ function buildTxnsReport() {
       <tr><th>Date</th><th>Type</th><th>Bill</th><th>Customer</th><th>Out</th><th>In</th></tr>${rows}
       <tr class="tot"><td colspan="4">Total for period (${list.length} entries)</td><td class="mono">${fmtMoneyFull(tOut)}</td><td class="mono">${fmtMoneyFull(tIn)}</td></tr>
       </table></div>${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
-    : emptyState('No loans, payments or releases in this period.');
+    : emptyPeriod('No loans, payments or releases in this period.');
   return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('txns') : ''}${body}</div>`;
 }
 
@@ -2122,8 +2124,44 @@ function buildCustsReport() {
   const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
       <tr><th>Customer</th><th>Phone</th><th>Loans given</th><th>Lent</th><th>Collected</th><th>Interest earned</th><th>Active now</th></tr>${rows}</table></div>
       ${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
-    : emptyState('No customer activity in this period.');
+    : emptyPeriod('No customer activity in this period.');
   return `<div class="rpt-section">${periodKpis()}${list.length ? dlBtn('custs') : ''}${body}</div>`;
+}
+
+// ── Bank pledges tab: pledges made in the period ──────────────────────────
+// Margin = bank amount minus the pawn loan it was raised against. Own-gold pledges have no
+// customer loan behind them, so they carry no margin and are left out of the margin total.
+function bankRows() {
+  return allBankPledges.filter(p => inRange(p.date)).map(p => {
+    const own = p.pledgeType === 'own' || (!p.pawnBillId && !!p.ownItems);
+    const loan = own ? null : allLoans.find(l => String(l.receiptId) === String(p.pawnBillId));
+    const pawnAmt = own ? 0 : (loan ? Number(loan.amount) : (Number(p.linkedPawnAmount) || 0));
+    const bankAmt = Number(p.bankAmount) || 0;
+    return { p, own, loan, pawnAmt, bankAmt, margin: own ? null : bankAmt - pawnAmt,
+             who: own ? 'Own gold' : (loan ? loan.name : (p.linkedCustomer || '—')) };
+  }).sort((a, b) => (a.p.date || '').localeCompare(b.p.date || ''));
+}
+function buildBankReport() {
+  const list = bankRows(), shown = list.slice(0, rptRows);
+  const borrowed = list.reduce((s, r) => s + r.bankAmt, 0);
+  const linked = list.filter(r => !r.own);
+  const margin = linked.reduce((s, r) => s + r.margin, 0);
+  const tile = (v, l, col) => `<div class="rpt-kpi"><div class="rpt-kpi-val" style="${col ? 'color:' + col : ''}">${v}</div><div class="rpt-kpi-lbl">${l}</div></div>`;
+  const kpis = `<div class="sec-label">${esc(rangeLabel())}</div>
+    <div class="rpt-kpi-row">${tile(list.length, 'Pledges')}${tile(fmtMoneyFull(borrowed), 'Borrowed from bank')}${tile(fmtMoneyFull(margin), 'Margin (customer gold)', margin >= 0 ? 'var(--green)' : 'var(--red)')}</div>
+    <div class="rpt-kpi-row">${tile(linked.length, 'Customer gold')}${tile(list.length - linked.length, 'Own gold')}${tile(fmtMoneyFull(linked.reduce((s, r) => s + r.pawnAmt, 0)), 'Pawn amount behind them')}</div>`;
+  const rows = shown.map(r => `<tr${r.loan ? ` onclick="openDetail('${r.loan.firestoreId}')" style="cursor:pointer"` : ''}>
+      <td>${fmtDate(r.p.date)}</td><td class="mono">${esc(String(r.p.bankBillId || '—'))}</td>
+      <td class="mono">${r.own ? '—' : esc(String(r.p.pawnBillId || '—'))}</td>
+      <td>${r.own ? `<span style="color:#80C040">Own gold</span>${r.p.ownItems ? ' · ' + esc(r.p.ownItems) : ''}` : esc(r.who)}</td>
+      <td class="mono">${r.own ? '—' : fmtMoneyFull(r.pawnAmt)}</td><td class="mono" style="color:#4090D0">${fmtMoneyFull(r.bankAmt)}</td>
+      <td class="mono" style="color:${r.margin == null ? 'var(--text3)' : (r.margin >= 0 ? 'var(--green)' : 'var(--red)')}">${r.margin == null ? '—' : (r.margin >= 0 ? '+' : '') + fmtMoneyFull(r.margin)}</td></tr>`).join('');
+  const body = list.length ? `<div class="rpt-card"><div class="rpt-scroll"><table class="rpt-table">
+      <tr><th>Date</th><th>Bank bill</th><th>Pawn bill</th><th>Customer / items</th><th>Pawn ₹</th><th>Bank ₹</th><th>Margin</th></tr>${rows}
+      <tr class="tot"><td colspan="5">Total for period (${list.length} pledges)</td><td class="mono">${fmtMoneyFull(borrowed)}</td><td class="mono">${fmtMoneyFull(margin)}</td></tr>
+      </table></div>${noteLine(shown.length, list.length)}${moreBtn(shown.length, list.length)}</div>`
+    : emptyPeriod('No bank pledges in this period.');
+  return `<div class="rpt-section">${kpis}${list.length ? dlBtn('bank') : ''}${body}</div>`;
 }
 
 // ── CSV download ──────────────────────────────────────────────────────────
@@ -2153,6 +2191,11 @@ window.downloadReport = function(kind) {
     csvDownload(`mahadev-pawn-transactions_${tag}.csv`,
       ['Date','Type','Bill ID','Customer','Phone','Out (loan given)','In (received)','Of which principal','Of which interest'],
       txnsInRange().map(e => [e.date, TX_LABEL[e.type], e.loan.receiptId, e.loan.name, e.loan.phone, e.out || '', e.in || '', e.type === 'loan' ? '' : e.principal, e.type === 'loan' ? '' : e.interest]));
+  } else if (kind === 'bank') {
+    csvDownload(`mahadev-pawn-bank-pledges_${tag}.csv`,
+      ['Date','Bank bill ID','Type','Pawn bill ID','Customer','Items pledged (own gold)','Pawn loan amount','Bank loan amount','Margin'],
+      bankRows().map(r => [r.p.date || '', r.p.bankBillId || '', r.own ? 'Own gold' : 'Customer gold', r.own ? '' : (r.p.pawnBillId || ''),
+                           r.own ? '' : r.who, r.own ? (r.p.ownItems || '') : '', r.own ? '' : r.pawnAmt, r.bankAmt, r.margin == null ? '' : r.margin]));
   } else {
     csvDownload(`mahadev-pawn-customers_${tag}.csv`,
       ['Customer','Phone','Loans given in period','Amount lent','Collected in period','Interest earned','Active loans now','Active amount now'],
@@ -3153,12 +3196,12 @@ let rptMonthOffset = 0; // 0 = current month, -1 = last month etc
 
 window.switchRptTab = function(tab) {
   rptTab = tab; rptRows = 100;
-  ['loans','txns','custs','monthly','customers','health'].forEach(t => {
+  ['loans','txns','custs','bank','monthly','customers','health'].forEach(t => {
     const el = document.getElementById('rtab-' + t);
     if (el) el.classList.toggle('active', t === tab);
   });
   const rng = document.getElementById('rpt-range');
-  if (rng) rng.style.display = ['loans','txns','custs'].includes(tab) ? 'block' : 'none';
+  if (rng) rng.style.display = ['loans','txns','custs','bank'].includes(tab) ? 'block' : 'none';
   ensureRange();
   renderReports();
 }
@@ -3174,6 +3217,7 @@ function renderReports() {
   if (rptTab === 'loans')     cont.innerHTML = buildLoansReport();
   if (rptTab === 'txns')      cont.innerHTML = buildTxnsReport();
   if (rptTab === 'custs')     cont.innerHTML = buildCustsReport();
+  if (rptTab === 'bank')      cont.innerHTML = buildBankReport();
   if (rptTab === 'monthly')   cont.innerHTML = buildMonthlyReport();
   if (rptTab === 'customers') cont.innerHTML = buildCustomerReport();
   if (rptTab === 'health')    cont.innerHTML = buildHealthReport();
@@ -3601,8 +3645,9 @@ function refreshBankSummary() {
   const total  = allBankPledges.reduce((s,p) => s + (Number(p.bankAmount)||0), 0);
   // Margin = bank amount minus linked pawn amount
   const margin = allBankPledges.reduce((s,p) => {
+    if (p.pledgeType === 'own') return s;            // own gold has no customer loan, so no margin
     const pawn = allLoans.find(l => String(l.receiptId) === String(p.pawnBillId));
-    const pawnAmt = pawn ? Number(pawn.amount) : 0;
+    const pawnAmt = pawn ? Number(pawn.amount) : (Number(p.linkedPawnAmount) || 0);
     return s + (Number(p.bankAmount)||0) - pawnAmt;
   }, 0);
   const bkCount  = document.getElementById('bk-count');
@@ -3779,7 +3824,7 @@ window.renderBankList = function() {
           : `<div><div class="field-k">Pawn bill ID</div><div class="field-v" style="font-family:var(--mono)">${esc(p.pawnBillId)||'—'}</div></div>
              <div><div class="field-k">Pawn amount</div><div class="field-v money">${pawnAmt ? fmtMoneyFull(pawnAmt) : '—'}</div></div>`}
         <div><div class="field-k">Date pledged</div><div class="field-v">${fmtDate(p.date)}</div></div>
-        <div><div class="field-k">Your margin</div><div class="field-v" style="color:${margin>=0?'var(--green)':'var(--red)'};font-family:var(--mono)">${margin>=0?'+':''}${fmtMoneyFull(margin)}</div></div>
+        ${p.pledgeType === 'own' ? '' : `<div><div class="field-k">Your margin</div><div class="field-v" style="color:${margin>=0?'var(--green)':'var(--red)'};font-family:var(--mono)">${margin>=0?'+':''}${fmtMoneyFull(margin)}</div></div>`}
       </div>
       <div class="card-actions">
         ${pawnLoan ? `<div class="btn ghost" onclick="viewFromBank('${pawnLoan.firestoreId}')">
@@ -3993,7 +4038,7 @@ onAuthStateChanged(auth, (user) => {
       new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
     document.getElementById('f-date').value = today();
     document.getElementById('f-date').max   = today();
-    applyPreset('month'); syncRangeInputs();
+    applyPreset('all'); syncRangeInputs();
     try { const r = localStorage.getItem('mp_rate'); if (r) document.getElementById('f-rate').value = r; } catch(e) {}
     const bkDate = document.getElementById('bk-date');
     if (bkDate) { bkDate.value = today(); bkDate.max = today(); }
