@@ -1876,12 +1876,24 @@ window.renderCustomers = function() {
 
 window.openCustomer = function(enc) {
   currentCustKey = decodeURIComponent(enc);
+  // Give the customer detail its own history entry so iPhone Safari's
+  // Back gesture/button closes the detail instead of leaving the app.
+  try {
+    if (!(history.state && history.state.mahadevOverlay === 'customer')) {
+      history.pushState({ mahadevScreen: _curScreen || 'customers', mahadevOverlay: 'customer' }, '', '#customer');
+    }
+  } catch(e) {}
   document.getElementById('cust-overlay').style.display = 'flex';
   renderCustomerDetail();
   document.getElementById('cust-body').scrollTop = 0;
 }
 
 window.closeCustomer = function() {
+  // The popstate handler has already moved off the overlay state. For the
+  // visible Back button, move history back so Safari and the app stay aligned.
+  if (history.state && history.state.mahadevOverlay === 'customer') {
+    try { history.back(); return; } catch(e) {}
+  }
   document.getElementById('cust-overlay').style.display = 'none';
   currentCustKey = null;
 }
