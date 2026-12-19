@@ -2901,9 +2901,9 @@ function auditItemRow(l) {
     : '';
   return `
   <div class="audit-item${verClass}" id="aitem-${l.firestoreId}" style="margin-bottom:6px">
-    <div class="audit-check" onclick="toggleVerify('${l.firestoreId}')">
+    <button type="button" class="audit-check" aria-label="${isVerified ? 'Undo verification' : 'Mark verified'}: ${esc(l.receiptId)}" aria-pressed="${isVerified}" onclick="toggleVerify('${l.firestoreId}')">
       <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-    </div>
+    </button>
     <div class="audit-item-info">
       <div class="audit-item-name">${esc(l.name)}</div>
       <div class="audit-item-meta">
@@ -3097,7 +3097,12 @@ window.saveAudit = async function(total, verified, missing, localCount, bankCoun
       date: today(), timestamp: Date.now(),
       total, verified, missing, localCount, bankCount,
       localGold: parseFloat(localGold), bankGold: parseFloat(bankGold),
-      verifiedIds
+      verifiedIds,
+      loanSnapshot: allLoans.filter(l => l.status === 'ACTIVE').map(l => ({
+        firestoreId: l.firestoreId, receiptId: l.receiptId, name: l.name,
+        phone: l.phone || '', items: l.items || '', weight: Number(l.weight) || 0,
+        amount: Number(l.amount) || 0, vault: l.vault || 'local', metal: l.metal || 'gold'
+      }))
     });
     await clearAuditDraft();
     toast('Audit completed & saved', 'success');
@@ -3141,12 +3146,12 @@ async function loadAuditHistory() {
       const aid = a.id;
       const verifiedIds = a.verifiedIds || [];
       // Build verified bills list
-      const verifiedLoans   = verifiedIds.map(id => allLoans.find(l => l.firestoreId === id)).filter(Boolean);
-      const unverifiedLoans = allLoans.filter(l =>
-        l.status === 'ACTIVE' &&
-        a.verifiedIds &&
-        !verifiedIds.includes(l.firestoreId)
-      );
+      const snapshot = Array.isArray(a.loanSnapshot) ? a.loanSnapshot : null;
+      const sourceLoans = snapshot || allLoans.filter(l => l.status === 'ACTIVE');
+      const verifiedLoans = snapshot
+        ? sourceLoans.filter(l => verifiedIds.includes(l.firestoreId))
+        : verifiedIds.map(id => allLoans.find(l => l.firestoreId === id)).filter(Boolean);
+      const unverifiedLoans = sourceLoans.filter(l => !verifiedIds.includes(l.firestoreId));
       const verifiedRows = verifiedLoans.map(l =>
         `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
           <span style="color:var(--text2)">${esc(l.name)}</span>
@@ -3782,6 +3787,28 @@ window.switchScreen = function(name) {
   const sc = document.querySelector('.screen.active'); if (sc) sc.scrollTop = 0;
 }
 window.subBack = function() { switchScreen(_subReturn); }
+
+// Keep browser / Android Back in step with the active app screen.
+const _switchScreenForHistory = window.switchScreen;
+window.switchScreen = function(name) {
+  if (name !== _curScreen) {
+    try { history.pushState({ mahadevScreen: name }, '', '#' + name); } catch(e) {}
+  }
+  _switchScreenForHistory(name);
+};
+try { history.replaceState({ mahadevScreen: _curScreen }, '', '#' + _curScreen); } catch(e) {}
+window.addEventListener('popstate', function(event) {
+  if (document.getElementById('modal-overlay').classList.contains('open') ||
+      document.getElementById('receipt-overlay').style.display === 'flex' ||
+      document.getElementById('detail-overlay').classList.contains('open') ||
+      document.getElementById('bills-overlay').style.display === 'flex' ||
+      document.getElementById('cust-overlay').style.display === 'flex') {
+    closeTopLayer();
+    return;
+  }
+  const next = event.state && event.state.mahadevScreen;
+  _switchScreenForHistory(next && document.getElementById('screen-' + next) ? next : 'dashboard');
+});
 
 window.renderAccount = function() {
   const u = auth.currentUser;
