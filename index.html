@@ -3100,7 +3100,7 @@ window.saveAudit = async function(total, verified, missing, localCount, bankCoun
       verifiedIds,
       loanSnapshot: allLoans.filter(l => l.status === 'ACTIVE').map(l => ({
         firestoreId: l.firestoreId, receiptId: l.receiptId, name: l.name,
-        phone: l.phone || '', items: l.items || '', weight: Number(l.weight) || 0,
+        items: l.items || '', weight: Number(l.weight) || 0,
         amount: Number(l.amount) || 0, vault: l.vault || 'local', metal: l.metal || 'gold'
       }))
     });
