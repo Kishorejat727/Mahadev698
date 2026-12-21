@@ -117,6 +117,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 .page-head h1{font-size:24px;font-weight:650;letter-spacing:-.02em;line-height:1.2;color:var(--text)}
 .page-head p{font-size:14px;color:var(--text2);margin-top:2px}
+.page-head.has-back{justify-content:flex-start;align-items:center;gap:6px}
+.head-back{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:-10px;flex-shrink:0;border:0;border-radius:var(--r);background:transparent;color:var(--text2);cursor:pointer;transition:background var(--d1),color var(--d1)}
+.head-back:hover{background:var(--card2);color:var(--text)}
+.head-back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sub .page-head{display:none}
 .sec-label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.01em;margin-bottom:-8px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -472,7 +476,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
   .nav-item.sub-on{color:var(--text3);background:transparent}
   .nav-badge{left:auto;right:12px;top:6px}
   #nav-account .nav-badge{display:none!important}
-  .gold-rule{display:none!important}
+  .gold-rule,#sub-bar{display:none!important}
   #topbar .logo{display:none}
   #topbar-right{width:100%}
   #topbar-date{display:block;order:-1;margin-right:auto}
@@ -655,7 +659,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- NEW LOAN -->
     <div id="screen-newloan" class="screen">
       <div class="screen-body">
-        <div class="page-head"><div><h1>New loan</h1><p>Record the pledge and disburse the cash</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>New loan</h1><p>Record the pledge and disburse the cash</p></div></div>
         <div class="sec-label">New transaction</div>
         <div class="form-section">
           <div class="input-group">
@@ -742,7 +746,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- DUE -->
     <div id="screen-due" class="screen sub">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Due &amp; reminders</h1><p>Loans that need attention</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Due &amp; reminders</h1><p>Loans that need attention</p></div></div>
         <div class="due-tabs">
           <div class="due-tab active" id="dtab-week" onclick="switchDueTab('week')">Due this week</div>
           <div class="due-tab" id="dtab-overdue" onclick="switchDueTab('overdue')">Overdue</div>
@@ -755,7 +759,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- AUDIT -->
     <div id="screen-audit" class="screen sub">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Audit</h1><p>Verify what is in the vaults against your books</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Audit</h1><p>Verify what is in the vaults against your books</p></div></div>
         <!-- Summary cards -->
         <div class="sec-label">Vault summary</div>
         <div class="audit-summary">
@@ -802,20 +806,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
           </button>
         </div>
 
-        <!-- Audit search and quick action -->
-        <div id="audit-tools" style="display:none;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px;gap:8px">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="audit-search" inputmode="numeric" pattern="[0-9]*" placeholder="Enter Loan ID / Receipt No." oninput="renderAuditList()" autocomplete="off" autocorrect="off">
-          </div>
-          <div class="audit-filter-tabs" style="margin-top:2px">
-            <button type="button" class="audit-filter-tab active" id="audit-metal-all" onclick="setAuditMetalFilter('all')">All metals</button>
-            <button type="button" class="audit-filter-tab" id="audit-metal-gold" onclick="setAuditMetalFilter('gold')">Gold</button>
-            <button type="button" class="audit-filter-tab" id="audit-metal-silver" onclick="setAuditMetalFilter('silver')">Silver</button>
-          </div>
-          <button class="btn ghost" type="button" onclick="auditNextUnverified()" style="width:100%;min-height:40px">↓ Next unverified item</button>
-        </div>
-
         <!-- Filter tabs -->
         <div class="audit-filter-tabs" id="audit-filter-tabs" style="display:none">
           <div class="audit-filter-tab active" id="aft-all"      onclick="setAuditFilter('all')">All</div>
@@ -837,7 +827,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- REPORTS -->
     <div id="screen-reports" class="screen sub">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Reports</h1><p>Loans, transactions, customers and bank pledges by date range</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Reports</h1><p>Loans, transactions, customers and bank pledges by date range</p></div></div>
         <div class="rpt-tabs">
           <div class="rpt-tab active" onclick="switchRptTab('loans')" id="rtab-loans">Loans</div>
           <div class="rpt-tab" onclick="switchRptTab('txns')" id="rtab-txns">Transactions</div>
@@ -879,7 +869,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- ACCOUNT -->
     <div id="screen-account" class="screen">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Account</h1><p>Manage your shop and tools</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Account</h1><p>Manage your shop and tools</p></div></div>
         <div class="card" style="display:flex;align-items:center;gap:14px">
           <div class="avatar" style="width:46px;height:46px;font-size:15px">MP</div>
           <div style="min-width:0">
@@ -924,7 +914,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- CUSTOMERS -->
     <div id="screen-customers" class="screen">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Customers</h1><p>Everyone you lend to, with their loan history</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Customers</h1><p>Everyone you lend to, with their loan history</p></div></div>
         <div class="search-wrap">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="cu-search" placeholder="Search name, phone or bill ID…" oninput="debouncedCustSearch()" autocomplete="off" autocorrect="off">
@@ -951,7 +941,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <!-- BANK PLEDGE TRACKER -->
     <div id="screen-bank" class="screen sub">
       <div class="screen-body">
-        <div class="page-head"><div><h1>Bank pledges</h1><p>Gold pledged to banks to raise funds</p></div></div>
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Bank pledges</h1><p>Gold pledged to banks to raise funds</p></div></div>
         <!-- Summary -->
         <div class="stat-row" style="grid-template-columns:repeat(3,1fr)">
           <div class="stat"><div class="stat-label">Bank pledges</div><div class="stat-val" id="bk-count" style="color:var(--info)">—</div><div class="stat-sub">active</div></div>
@@ -1050,7 +1040,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
     <div class="nav-sep"><span>Manage</span></div>
     <div class="nav-item nav-desk" onclick="switchScreen('due')" id="nav-due"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Due<span id="due-badge-desk" class="nav-badge" style="display:none">0</span></div>
     <div class="nav-item nav-desk" onclick="switchScreen('bank')" id="nav-bank"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Bank</div>
-    <div class="nav-item" onclick="switchScreen('audit')" id="nav-audit"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Audit</div>
+    <div class="nav-item nav-desk" onclick="switchScreen('audit')" id="nav-audit"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Audit</div>
     <div class="nav-item nav-desk" onclick="switchScreen('reports')" id="nav-reports"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</div>
     <div class="nav-spacer"></div>
     <div class="nav-item" onclick="switchScreen('account')" id="nav-account"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="due-badge-nav" class="nav-badge" style="display:none">0</span>Account</div>
@@ -1114,8 +1104,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 
 <!-- CUSTOMER DETAIL OVERLAY -->
 <div id="cust-overlay" style="position:fixed;inset:0;background:var(--bg);z-index:45;display:none;flex-direction:column;max-width:480px;margin:0 auto">
-  <div style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;min-height:60px">
-    <button type="button" aria-label="Back to customers" onclick="closeCustomer()" style="background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;padding:8px 12px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;font-family:var(--font);min-height:44px;position:relative;z-index:6">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0">
+    <button onclick="closeCustomer()" style="background:none;border:none;color:var(--text2);cursor:pointer;padding:4px;display:flex;align-items:center;gap:5px;font-size:14px;font-family:var(--font)">
       <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><polyline points="15 18 9 12 15 6"/></svg>Back
     </button>
     <span id="cust-title" style="flex:1;font-size:14px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
@@ -1876,24 +1866,12 @@ window.renderCustomers = function() {
 
 window.openCustomer = function(enc) {
   currentCustKey = decodeURIComponent(enc);
-  // Give the customer detail its own history entry so iPhone Safari's
-  // Back gesture/button closes the detail instead of leaving the app.
-  try {
-    if (!(history.state && history.state.mahadevOverlay === 'customer')) {
-      history.pushState({ mahadevScreen: _curScreen || 'customers', mahadevOverlay: 'customer' }, '', '#customer');
-    }
-  } catch(e) {}
   document.getElementById('cust-overlay').style.display = 'flex';
   renderCustomerDetail();
   document.getElementById('cust-body').scrollTop = 0;
 }
 
 window.closeCustomer = function() {
-  // The popstate handler has already moved off the overlay state. For the
-  // visible Back button, move history back so Safari and the app stay aligned.
-  if (history.state && history.state.mahadevOverlay === 'customer') {
-    try { history.back(); return; } catch(e) {}
-  }
   document.getElementById('cust-overlay').style.display = 'none';
   currentCustKey = null;
 }
@@ -2792,8 +2770,6 @@ window.submitLoan = async function() {
 let auditActive = false;
 let auditVerified = {}; // firestoreId -> true
 let auditFilter = 'all';
-let auditSearchQuery = '';
-let auditMetalFilter = 'all';
 let auditsCol = collection(db, 'audits');
 const AUDIT_DRAFT_ID = 'current_draft';
 
@@ -2820,15 +2796,6 @@ async function loadAuditDraft() {
 
 async function clearAuditDraft() {
   try { await deleteDoc(doc(db, 'audits', AUDIT_DRAFT_ID)); } catch(e) {}
-}
-
-window.setAuditMetalFilter = function(m) {
-  auditMetalFilter = m;
-  ['all','gold','silver'].forEach(id => {
-    const el = document.getElementById('audit-metal-' + id);
-    if (el) el.classList.toggle('active', id === m);
-  });
-  renderAuditList();
 }
 
 window.setAuditFilter = function(f) {
@@ -2879,27 +2846,12 @@ function renderAuditList() {
   const active = allLoans.filter(l => l.status === 'ACTIVE');
   if (!active.length) { cont.innerHTML = emptyState('No active loans to audit.'); return; }
 
-  // Apply vault / verification filter, then search the visible fields.
+  // Apply filter
   let list = active;
   if      (auditFilter === 'unverified') list = active.filter(l => !auditVerified[l.firestoreId]);
   else if (auditFilter === 'verified')   list = active.filter(l =>  auditVerified[l.firestoreId]);
   else if (auditFilter === 'local')      list = active.filter(l => !l.vault || l.vault === 'local');
   else if (auditFilter === 'bank')       list = active.filter(l =>  l.vault === 'bank');
-
-  const searchEl = document.getElementById('audit-search');
-  auditSearchQuery = (searchEl ? searchEl.value : auditSearchQuery).trim().toLowerCase();
-  if (auditSearchQuery) {
-    // Loan ID is the receipt number; match only its digits as the user types.
-    const loanIdQuery = auditSearchQuery.replace(/\D/g, '');
-    list = loanIdQuery ? list.filter(l =>
-      String(l.receiptId || '').replace(/\D/g, '').includes(loanIdQuery)
-    ) : [];
-  }
-  if (auditMetalFilter === 'gold') {
-    list = list.filter(l => !l.metal || l.metal === 'gold' || l.metal === 'mixed');
-  } else if (auditMetalFilter === 'silver') {
-    list = list.filter(l => l.metal === 'silver');
-  }
 
   if (!list.length) {
     cont.innerHTML = `<div style="text-align:center;padding:24px;background:var(--surface);border-radius:var(--r2);color:var(--text3);font-size:13px">No items in this category.</div>`;
@@ -2935,9 +2887,9 @@ function auditItemRow(l) {
     : '';
   return `
   <div class="audit-item${verClass}" id="aitem-${l.firestoreId}" style="margin-bottom:6px">
-    <button type="button" class="audit-check" aria-label="${isVerified ? 'Undo verification' : 'Mark verified'}: ${esc(l.receiptId)}" aria-pressed="${isVerified}" onclick="toggleVerify('${l.firestoreId}')">
+    <div class="audit-check" onclick="toggleVerify('${l.firestoreId}')">
       <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-    </button>
+    </div>
     <div class="audit-item-info">
       <div class="audit-item-name">${esc(l.name)}</div>
       <div class="audit-item-meta">
@@ -2951,31 +2903,6 @@ function auditItemRow(l) {
       <div style="font-size:10px;color:var(--text3);margin-top:2px">${fmtMoneyFull(l.amount)}</div>
     </div>
   </div>`;
-}
-
-window.auditNextUnverified = function() {
-  const active = allLoans.filter(l => l.status === 'ACTIVE');
-  let candidates = active.filter(l => !auditVerified[l.firestoreId]);
-  if (auditFilter === 'local') candidates = candidates.filter(l => !l.vault || l.vault === 'local');
-  else if (auditFilter === 'bank') candidates = candidates.filter(l => l.vault === 'bank');
-  const q = (document.getElementById('audit-search') || {value:''}).value.trim().replace(/\D/g, '');
-  if (q) candidates = candidates.filter(l => String(l.receiptId || '').replace(/\D/g, '').includes(q));
-  if (auditMetalFilter === 'gold') candidates = candidates.filter(l => !l.metal || l.metal === 'gold' || l.metal === 'mixed');
-  else if (auditMetalFilter === 'silver') candidates = candidates.filter(l => l.metal === 'silver');
-  if (!candidates.length) {
-    toast('No unverified items in this view', 'success');
-    return;
-  }
-  const target = document.getElementById('aitem-' + candidates[0].firestoreId);
-  if (target) target.scrollIntoView({behavior:'smooth',block:'center'});
-  else {
-    auditFilter = auditFilter === 'verified' ? 'unverified' : auditFilter;
-    renderAuditList();
-    requestAnimationFrame(() => {
-      const next = document.getElementById('aitem-' + candidates[0].firestoreId);
-      if (next) next.scrollIntoView({behavior:'smooth',block:'center'});
-    });
-  }
 }
 
 window.toggleVerify = function(firestoreId) {
@@ -3047,7 +2974,6 @@ function activateAuditUI() {
   document.getElementById('audit-end-btn').style.display      = 'flex';
   document.getElementById('audit-progress-wrap').style.display = 'block';
   document.getElementById('audit-filter-tabs').style.display  = 'flex';
-  document.getElementById('audit-tools').style.display = 'grid';
   document.getElementById('audit-history-label').style.display = 'none';
   document.getElementById('audit-history').style.display      = 'none';
   ['all','unveri','verified','local','bank'].forEach(id => {
@@ -3132,12 +3058,7 @@ window.saveAudit = async function(total, verified, missing, localCount, bankCoun
       date: today(), timestamp: Date.now(),
       total, verified, missing, localCount, bankCount,
       localGold: parseFloat(localGold), bankGold: parseFloat(bankGold),
-      verifiedIds,
-      loanSnapshot: allLoans.filter(l => l.status === 'ACTIVE').map(l => ({
-        firestoreId: l.firestoreId, receiptId: l.receiptId, name: l.name,
-        items: l.items || '', weight: Number(l.weight) || 0,
-        amount: Number(l.amount) || 0, vault: l.vault || 'local', metal: l.metal || 'gold'
-      }))
+      verifiedIds
     });
     await clearAuditDraft();
     toast('Audit completed & saved', 'success');
@@ -3154,7 +3075,6 @@ function deactivateAuditUI(clearVerified) {
   document.getElementById('audit-end-btn').style.display      = 'none';
   document.getElementById('audit-progress-wrap').style.display = 'none';
   document.getElementById('audit-filter-tabs').style.display  = 'none';
-  document.getElementById('audit-tools').style.display = 'none';
   document.getElementById('audit-history-label').style.display = 'block';
   document.getElementById('audit-history').style.display      = 'block';
   document.getElementById('audit-list').innerHTML             = '';
@@ -3181,12 +3101,12 @@ async function loadAuditHistory() {
       const aid = a.id;
       const verifiedIds = a.verifiedIds || [];
       // Build verified bills list
-      const snapshot = Array.isArray(a.loanSnapshot) ? a.loanSnapshot : null;
-      const sourceLoans = snapshot || allLoans.filter(l => l.status === 'ACTIVE');
-      const verifiedLoans = snapshot
-        ? sourceLoans.filter(l => verifiedIds.includes(l.firestoreId))
-        : verifiedIds.map(id => allLoans.find(l => l.firestoreId === id)).filter(Boolean);
-      const unverifiedLoans = sourceLoans.filter(l => !verifiedIds.includes(l.firestoreId));
+      const verifiedLoans   = verifiedIds.map(id => allLoans.find(l => l.firestoreId === id)).filter(Boolean);
+      const unverifiedLoans = allLoans.filter(l =>
+        l.status === 'ACTIVE' &&
+        a.verifiedIds &&
+        !verifiedIds.includes(l.firestoreId)
+      );
       const verifiedRows = verifiedLoans.map(l =>
         `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
           <span style="color:var(--text2)">${esc(l.name)}</span>
@@ -3799,9 +3719,12 @@ function buildHealthReport() {
 // Due / Bank / Audit / Reports live under Account and get a Back bar.
 const SUB_SCREENS = { due: 'Due & reminders', bank: 'Bank pledges', audit: 'Audit', reports: 'Reports' };
 let _curScreen = 'dashboard', _subReturn = 'account';
+const SCREEN_HISTORY = ['dashboard'];
+let _backNav = false;
 const _origSwitchForReports = window.switchScreen;
 window.switchScreen = function(name) {
   if (name in SUB_SCREENS && !(_curScreen in SUB_SCREENS)) _subReturn = _curScreen === 'dashboard' ? 'dashboard' : 'account';
+  if (!_backNav && name !== _curScreen) { SCREEN_HISTORY.push(name); if (SCREEN_HISTORY.length > 30) SCREEN_HISTORY.shift(); }
   _curScreen = name;
   _origSwitchForReports(name);
   enterScreen(name);
@@ -3821,29 +3744,7 @@ window.switchScreen = function(name) {
   if (name === 'reports') switchRptTab('loans');
   const sc = document.querySelector('.screen.active'); if (sc) sc.scrollTop = 0;
 }
-window.subBack = function() { switchScreen(_subReturn); }
-
-// Keep browser / Android Back in step with the active app screen.
-const _switchScreenForHistory = window.switchScreen;
-window.switchScreen = function(name) {
-  if (name !== _curScreen) {
-    try { history.pushState({ mahadevScreen: name }, '', '#' + name); } catch(e) {}
-  }
-  _switchScreenForHistory(name);
-};
-try { history.replaceState({ mahadevScreen: _curScreen }, '', '#' + _curScreen); } catch(e) {}
-window.addEventListener('popstate', function(event) {
-  if (document.getElementById('modal-overlay').classList.contains('open') ||
-      document.getElementById('receipt-overlay').style.display === 'flex' ||
-      document.getElementById('detail-overlay').classList.contains('open') ||
-      document.getElementById('bills-overlay').style.display === 'flex' ||
-      document.getElementById('cust-overlay').style.display === 'flex') {
-    closeTopLayer();
-    return;
-  }
-  const next = event.state && event.state.mahadevScreen;
-  _switchScreenForHistory(next && document.getElementById('screen-' + next) ? next : 'dashboard');
-});
+window.subBack = function() { goBack(); }
 
 window.renderAccount = function() {
   const u = auth.currentUser;
@@ -4276,6 +4177,46 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') closeTopLayer();
 });
+
+// ── BACK: in-app button, phone/browser Back button ───────────────────────
+function anyLayerOpen() {
+  const $ = id => document.getElementById(id);
+  return $('modal-overlay').classList.contains('open') || $('receipt-overlay').style.display === 'flex' ||
+         $('detail-overlay').classList.contains('open') || $('bills-overlay').style.display === 'flex' || $('cust-overlay').style.display === 'flex';
+}
+function goBackScreen() {
+  SCREEN_HISTORY.pop();
+  const prev = SCREEN_HISTORY[SCREEN_HISTORY.length - 1] || 'dashboard';
+  _backNav = true;
+  try { switchScreen(prev); } finally { _backNav = false; }
+}
+// Back always does the most local thing first: close an open panel, else return to the previous screen.
+window.goBack = function() {
+  if (anyLayerOpen()) { closeTopLayer(); return; }
+  if (SCREEN_HISTORY.length > 1) { goBackScreen(); return; }
+  if (_curScreen !== 'dashboard') switchScreen('dashboard');
+};
+// The phone / browser Back button follows the same rules. We keep one spare history entry so the
+// first Back is handled inside the app; at Home a second press within 2s really leaves.
+// (The spare entry is added on the first tap so browsers don't treat it as skippable.)
+let _backExitUntil = 0;
+function armBackTrap() { try { history.pushState({ mpTrap: 1 }, ''); } catch(e) {} }
+(function initBackTrap() {
+  let armed = false;
+  const arm = () => { if (armed) return; armed = true; try { history.replaceState({ mpBase: 1 }, ''); } catch(e) {} armBackTrap(); };
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, arm, { once: true, capture: true }));
+  window.addEventListener('popstate', () => {
+    if (!armed) return;
+    if (getComputedStyle(document.getElementById('app')).display === 'none') { armBackTrap(); return; }
+    if (anyLayerOpen()) { closeTopLayer(); armBackTrap(); return; }
+    if (SCREEN_HISTORY.length > 1) { goBackScreen(); armBackTrap(); return; }
+    if (_curScreen !== 'dashboard') { switchScreen('dashboard'); armBackTrap(); return; }
+    if (Date.now() < _backExitUntil) { _backExitUntil = 0; history.back(); return; }
+    _backExitUntil = Date.now() + 2200;
+    toast('Press back again to exit');
+    armBackTrap();
+  });
+})();
 
 // ── AUTH FUNCTIONS ────────────────────────────────────────────────────────
 window.doLogin = async function() {
