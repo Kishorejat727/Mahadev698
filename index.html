@@ -806,6 +806,20 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
           </button>
         </div>
 
+        <!-- Bill ID search and metal filters -->
+        <div id="audit-tools" style="display:none;gap:8px;flex-direction:column;margin-bottom:10px">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="audit-search" inputmode="numeric" pattern="[0-9]*" placeholder="Search by Bill ID" oninput="renderAuditList()" autocomplete="off" autocorrect="off">
+          </div>
+          <div class="audit-filter-tabs" style="margin-top:2px">
+            <button type="button" class="audit-filter-tab active" id="audit-metal-all" onclick="setAuditMetalFilter('all')">All metals</button>
+            <button type="button" class="audit-filter-tab" id="audit-metal-gold" onclick="setAuditMetalFilter('gold')">Gold</button>
+            <button type="button" class="audit-filter-tab" id="audit-metal-silver" onclick="setAuditMetalFilter('silver')">Silver</button>
+          </div>
+          <button class="btn ghost" type="button" onclick="auditNextUnverified()" style="width:100%;min-height:40px">↓ Next unverified item</button>
+        </div>
+
         <!-- Filter tabs -->
         <div class="audit-filter-tabs" id="audit-filter-tabs" style="display:none">
           <div class="audit-filter-tab active" id="aft-all"      onclick="setAuditFilter('all')">All</div>
@@ -2770,6 +2784,8 @@ window.submitLoan = async function() {
 let auditActive = false;
 let auditVerified = {}; // firestoreId -> true
 let auditFilter = 'all';
+let auditMetalFilter = 'all';
+let auditSearchQuery = '';
 let auditsCol = collection(db, 'audits');
 const AUDIT_DRAFT_ID = 'current_draft';
 
@@ -2796,6 +2812,15 @@ async function loadAuditDraft() {
 
 async function clearAuditDraft() {
   try { await deleteDoc(doc(db, 'audits', AUDIT_DRAFT_ID)); } catch(e) {}
+}
+
+window.setAuditMetalFilter = function(m) {
+  auditMetalFilter = m;
+  ['all','gold','silver'].forEach(id => {
+    const el = document.getElementById('audit-metal-' + id);
+    if (el) el.classList.toggle('active', id === m);
+  });
+  renderAuditList();
 }
 
 window.setAuditFilter = function(f) {
@@ -2846,19 +2871,34 @@ function renderAuditList() {
   const active = allLoans.filter(l => l.status === 'ACTIVE');
   if (!active.length) { cont.innerHTML = emptyState('No active loans to audit.'); return; }
 
-  // Apply filter
+  // Apply existing verification / vault filters first.
   let list = active;
   if      (auditFilter === 'unverified') list = active.filter(l => !auditVerified[l.firestoreId]);
   else if (auditFilter === 'verified')   list = active.filter(l =>  auditVerified[l.firestoreId]);
   else if (auditFilter === 'local')      list = active.filter(l => !l.vault || l.vault === 'local');
   else if (auditFilter === 'bank')       list = active.filter(l =>  l.vault === 'bank');
 
+  // Bill ID search: receiptId is the application's bill / loan ID.
+  const searchEl = document.getElementById('audit-search');
+  auditSearchQuery = (searchEl ? searchEl.value : auditSearchQuery).trim().replace(/\\D/g, '');
+  if (auditSearchQuery) {
+    list = list.filter(l => String(l.receiptId || '').replace(/\\D/g, '').includes(auditSearchQuery));
+  }
+
+  // Gold includes legacy records with no metal field and mixed-metal records.
+  const metalOf = l => String(l.metal || 'gold').toLowerCase();
+  if (auditMetalFilter === 'gold') {
+    list = list.filter(l => metalOf(l) === 'gold' || metalOf(l) === 'mixed');
+  } else if (auditMetalFilter === 'silver') {
+    list = list.filter(l => metalOf(l) === 'silver');
+  }
+
   if (!list.length) {
-    cont.innerHTML = `<div style="text-align:center;padding:24px;background:var(--surface);border-radius:var(--r2);color:var(--text3);font-size:13px">No items in this category.</div>`;
+    cont.innerHTML = `<div style="text-align:center;padding:24px;background:var(--surface);border-radius:var(--r2);color:var(--text3);font-size:13px">No items match these filters.</div>`;
     return;
   }
 
-  // On 'all' tab — show unverified first, then verified with a divider
+  // On 'all' tab — show unverified first, then verified with a divider.
   if (auditFilter === 'all') {
     const unverified = list.filter(l => !auditVerified[l.firestoreId]);
     const verified   = list.filter(l =>  auditVerified[l.firestoreId]);
@@ -2876,6 +2916,33 @@ function renderAuditList() {
   }
 
   cont.innerHTML = list.map(l => auditItemRow(l)).join('');
+}
+
+window.auditNextUnverified = function() {
+  const active = allLoans.filter(l => l.status === 'ACTIVE');
+  let candidates = active.filter(l => !auditVerified[l.firestoreId]);
+  if (auditFilter === 'local') candidates = candidates.filter(l => !l.vault || l.vault === 'local');
+  else if (auditFilter === 'bank') candidates = candidates.filter(l => l.vault === 'bank');
+  else if (auditFilter === 'verified') candidates = [];
+  const q = (document.getElementById('audit-search') || {value:''}).value.trim().replace(/\\D/g, '');
+  if (q) candidates = candidates.filter(l => String(l.receiptId || '').replace(/\\D/g, '').includes(q));
+  const metalOf = l => String(l.metal || 'gold').toLowerCase();
+  if (auditMetalFilter === 'gold') candidates = candidates.filter(l => metalOf(l) === 'gold' || metalOf(l) === 'mixed');
+  else if (auditMetalFilter === 'silver') candidates = candidates.filter(l => metalOf(l) === 'silver');
+  if (!candidates.length) {
+    toast('No unverified items in this view', 'success');
+    return;
+  }
+  const target = document.getElementById('aitem-' + candidates[0].firestoreId);
+  if (target) target.scrollIntoView({behavior:'smooth',block:'center'});
+  else {
+    if (auditFilter === 'verified') auditFilter = 'unverified';
+    renderAuditList();
+    requestAnimationFrame(() => {
+      const next = document.getElementById('aitem-' + candidates[0].firestoreId);
+      if (next) next.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }
 }
 
 function auditItemRow(l) {
@@ -2974,6 +3041,8 @@ function activateAuditUI() {
   document.getElementById('audit-end-btn').style.display      = 'flex';
   document.getElementById('audit-progress-wrap').style.display = 'block';
   document.getElementById('audit-filter-tabs').style.display  = 'flex';
+  const auditTools = document.getElementById('audit-tools');
+  if (auditTools) auditTools.style.display = 'flex';
   document.getElementById('audit-history-label').style.display = 'none';
   document.getElementById('audit-history').style.display      = 'none';
   ['all','unveri','verified','local','bank'].forEach(id => {
@@ -3078,6 +3147,8 @@ function deactivateAuditUI(clearVerified) {
   document.getElementById('audit-history-label').style.display = 'block';
   document.getElementById('audit-history').style.display      = 'block';
   document.getElementById('audit-list').innerHTML             = '';
+  const auditTools = document.getElementById('audit-tools');
+  if (auditTools) auditTools.style.display = 'none';
   const btn = document.getElementById('audit-start-btn');
   if (btn) btn.style.background = '';
 }
