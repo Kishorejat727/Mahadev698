@@ -9,11 +9,20 @@ Only record durable decisions here. This is not a transcript or a list of every 
 - Customer / Viewer access must be authenticated. Intended access is the Owner and specifically authorised Viewer users, not anonymous visitors.
 - Owner has create/delete capability; Viewer is read-only, subject to verification against current deployed rules.
 
+## Hosting decision — 2026-12-21
+- The user chose to stop the Firebase Hosting migration and return to the original GitHub Pages deployment.
+- The user confirmed that `https://kishorejat727.github.io/Mahadev698/` is accessible again and that the app and existing data are available.
+- GitHub Pages is the active/default website host. Do not migrate hosting or configure a custom domain unless the user explicitly asks.
+- Firebase remains required as the app backend for Authentication and Firestore. Do not delete the Firebase project, database, records, Authentication users, web app configuration, or Firestore rules as part of a hosting rollback.
+- The extra Firebase Hosting site `mahadev698tpt` and any custom-domain attachment may still exist; deletion status is unverified. Do not delete them unless explicitly requested, and then verify the exact site ID first.
+- Hosting changes must not modify Firebase Auth, role semantics, Firestore Security Rules, database schema or production records.
+- GitHub Pages is publicly reachable even if the source repository is private. Continue to protect customer/financial data through Firebase Authentication and Firestore Security Rules.
+
 ## Privacy and security
 - Customer and financial information is confidential PII.
 - Do not put real customer data, phone numbers, loan details, credentials, API secrets or service-account keys in repository documentation or source examples.
 - A private repository does not make GitHub Pages or Firebase Hosting private.
-- Firebase client configuration is not a secret and must never be treated as access control; enforce authorization server-side through Firebase Security Rules.
+- Firebase client configuration is not a secret and must never be treated as access control; enforce authorization through Firebase Security Rules.
 - Any hosting migration or Firestore rule change requires explicit user approval, backups and a rollback plan.
 
 ## Engineering approach
