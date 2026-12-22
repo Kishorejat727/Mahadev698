@@ -2055,7 +2055,7 @@ window.openCustomerEdit = function() {
       </div>
       <div class="input-group">
         <label class="lbl">Phone number</label>
-        <input type="tel" id="ce-phone" value="${c.hasRealPhone ? esc(c.phone) : ''}" maxlength="10" inputmode="numeric" placeholder="10-digit" oninput="this.value=this.value.replace(/\\D/g,'')">
+        <input type="tel" id="ce-phone" value="${c.hasRealPhone ? esc(c.phone) : ''}" maxlength="10" inputmode="numeric" placeholder="10-digit" oninput="this.value=this.value.replace(/\D/g,'')">
         <div class="error-msg" id="ce-err-phone"></div>
       </div>
     </div>
@@ -2973,9 +2973,9 @@ function renderAuditList() {
 
   // Bill ID search: receiptId is the application's bill / loan ID.
   const searchEl = document.getElementById('audit-search');
-  auditSearchQuery = (searchEl ? searchEl.value : auditSearchQuery).trim().replace(/\\D/g, '');
+  auditSearchQuery = (searchEl ? searchEl.value : auditSearchQuery).trim().replace(/\D/g, '');
   if (auditSearchQuery) {
-    list = list.filter(l => String(l.receiptId || '').replace(/\\D/g, '').includes(auditSearchQuery));
+    list = list.filter(l => String(l.receiptId || '').replace(/\D/g, '').includes(auditSearchQuery));
   }
 
   // Gold includes legacy records with no metal field and mixed-metal records.
@@ -3017,8 +3017,8 @@ window.auditNextUnverified = function() {
   if (auditFilter === 'local') candidates = candidates.filter(l => !l.vault || l.vault === 'local');
   else if (auditFilter === 'bank') candidates = candidates.filter(l => l.vault === 'bank');
   else if (auditFilter === 'verified') candidates = [];
-  const q = (document.getElementById('audit-search') || {value:''}).value.trim().replace(/\\D/g, '');
-  if (q) candidates = candidates.filter(l => String(l.receiptId || '').replace(/\\D/g, '').includes(q));
+  const q = (document.getElementById('audit-search') || {value:''}).value.trim().replace(/\D/g, '');
+  if (q) candidates = candidates.filter(l => String(l.receiptId || '').replace(/\D/g, '').includes(q));
   const metalOf = l => String(l.metal || 'gold').toLowerCase();
   if (auditMetalFilter === 'gold') candidates = candidates.filter(l => metalOf(l) === 'gold' || metalOf(l) === 'mixed');
   else if (auditMetalFilter === 'silver') candidates = candidates.filter(l => metalOf(l) === 'silver');
@@ -3933,7 +3933,7 @@ let _annCurrent = null;
 function announcementCustomers() {
   const byPhone = new Map();
   allLoans.forEach(l => {
-    const raw = String(l.phone || '').replace(/\\D/g, '');
+    const raw = String(l.phone || '').replace(/\D/g, '');
     const phone = raw.length === 10 ? '91' + raw : raw.length === 12 && raw.startsWith('91') ? raw : '';
     if (!phone) return;
     const key = phone;
@@ -3981,7 +3981,7 @@ window.renderAnnouncementCustomers = function() {
   const term=(document.getElementById('ann-search').value || '').trim().toLowerCase();
   const status=document.getElementById('ann-status').value, metal=document.getElementById('ann-metal').value;
   const customers=announcementCustomers().filter(c=>
-    (!term || c.name.toLowerCase().includes(term) || c.phone.includes(term.replace(/\\D/g,''))) &&
+    (!term || c.name.toLowerCase().includes(term) || c.phone.includes(term.replace(/\D/g,''))) &&
     (status==='all' || (status==='active' ? c.status==='ACTIVE' : c.status==='RELEASED')) &&
     (metal==='all' || c.metal===metal)
   );
@@ -4010,7 +4010,7 @@ window.openNextAnnouncementWhatsApp = function() {
   if(!msg){toast('Enter an announcement message first','error');return;}
   const pending=announcementCustomers().filter(c=>_annSelected.has(c.phone)&&!_annShared.has(c.phone));
   if(!pending.length){toast('No selected customers are waiting','');return;}
-  const c=pending[0], personalised=msg.replace(/\\{name\\}/gi,c.name);
+  const c=pending[0], personalised=msg.replace(/\{name\}/gi,c.name);
   const url='https://wa.me/'+c.phone+'?text='+encodeURIComponent(personalised);
   const win=window.open(url,'_blank');
   if(!win){toast('Allow pop-ups to open WhatsApp','error');return;}
