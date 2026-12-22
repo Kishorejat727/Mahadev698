@@ -913,6 +913,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
         </div>
         <div class="sec-label">Tools</div>
         <div>
+          <div class="acct-row" onclick="switchScreen('notice')">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Generate Auction Notice</div><div class="acct-s">Prepare Telugu public auction notice by bill ID</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
           <div class="acct-row" onclick="openDefaultRateModal()">
             <div class="acct-ic"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
             <div style="flex:1"><div class="acct-t">Set interest rate on old loans</div><div class="acct-s">Apply one rate to active loans that have none</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
@@ -921,6 +925,43 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
             <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
             <div style="flex:1"><div class="acct-t">Sign out</div><div class="acct-s">Return to the login screen</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELUGU AUCTION NOTICE -->
+    <div id="screen-notice" class="screen sub">
+      <div class="screen-body">
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Generate Auction Notice</h1><p>Telugu public notice for pledged ornaments</p></div></div>
+        <div class="card">
+          <div class="input-group">
+            <label class="lbl" for="notice-bill-id">Bill ID</label>
+            <input id="notice-bill-id" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter pawn bill number">
+          </div>
+          <button class="submit-btn" type="button" onclick="loadAuctionNoticeLoan()">Fetch bill details</button>
+          <div id="notice-bill-result" style="margin-top:12px"></div>
+        </div>
+        <div id="notice-editor" style="display:none">
+          <div class="card">
+            <div class="input-row">
+              <div class="input-group"><label class="lbl" for="notice-date">Notice date</label><input type="date" id="notice-date" onchange="updateAuctionNoticeDate()"></div>
+              <div class="input-group"><label class="lbl" for="notice-auction-date">Auction date (+15 days)</label><input type="date" id="notice-auction-date" readonly></div>
+            </div>
+            <div class="input-group">
+              <label class="lbl">Pledged article photograph (optional)</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:8px 0"><input type="checkbox" id="notice-include-photo" checked style="width:auto"> Include photograph in notice</label>
+              <input type="file" id="notice-photo-input" accept="image/*" capture="environment" onchange="setAuctionNoticePhoto(event)">
+              <div id="notice-photo-preview" style="margin-top:8px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px;color:var(--text2);line-height:1.6">Review the fetched details and dates before printing. The notice is generated in Telugu; WhatsApp opens a pre-filled message to the customer's registered number.</div>
+            <div class="card-actions" style="margin-top:14px">
+              <button class="btn primary" type="button" onclick="printAuctionNotice()">Preview / Print notice</button>
+              <button class="btn wa" type="button" onclick="shareAuctionNoticeWhatsApp()">Share on WhatsApp</button>
+            </div>
+          </div>
+          <div id="notice-preview" class="card" style="background:#fff;color:#1f2937"></div>
         </div>
       </div>
     </div>
@@ -3830,6 +3871,106 @@ window.renderAccount = function() {
   document.getElementById('acct-bank-sub').textContent = allBankPledges.length
     ? `${allBankPledges.length} pledge${allBankPledges.length === 1 ? '' : 's'} · ${fmtMoneyFull(tot)} borrowed` : 'No bank pledges yet';
 }
+
+// ── TELUGU PUBLIC AUCTION NOTICE ──────────────────────────────────────────
+let _noticeLoan = null;
+let _noticePhoto = null;
+
+function noticeDatePlus15(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + 15);
+  return ymd(d);
+}
+
+window.loadAuctionNoticeLoan = function() {
+  const id = (document.getElementById('notice-bill-id').value || '').trim();
+  const result = document.getElementById('notice-bill-result');
+  const loan = allLoans.find(l => String(l.receiptId).trim() === id);
+  _noticeLoan = null; _noticePhoto = null;
+  document.getElementById('notice-editor').style.display = 'none';
+  if (!id) { result.innerHTML = '<div class="error-msg" style="display:block">Enter a bill ID.</div>'; return; }
+  if (!loan) { result.innerHTML = '<div class="error-msg" style="display:block">No loan found for this bill ID.</div>'; return; }
+  if (loan.status !== 'ACTIVE') { result.innerHTML = '<div class="error-msg" style="display:block">This bill is already released. An auction notice cannot be generated.</div>'; return; }
+  _noticeLoan = loan;
+  _noticePhoto = loan.photo || null;
+  const nd = today();
+  document.getElementById('notice-date').value = nd;
+  document.getElementById('notice-auction-date').value = noticeDatePlus15(nd);
+  document.getElementById('notice-include-photo').checked = !!_noticePhoto;
+  document.getElementById('notice-photo-input').value = '';
+  document.getElementById('notice-photo-preview').innerHTML = _noticePhoto
+    ? '<img src="' + _noticePhoto + '" alt="Pledged ornament" style="max-width:180px;max-height:140px;object-fit:contain;border:1px solid #ddd;border-radius:8px">'
+    : '<span style="font-size:12px;color:var(--text3)">No photograph saved with this bill. You can add one above.</span>';
+  result.innerHTML = '<div style="font-size:13px;color:var(--green)">Bill found: <strong>' + esc(loan.receiptId) + '</strong> · ' + esc(loan.name) + '</div>';
+  document.getElementById('notice-editor').style.display = 'block';
+  renderAuctionNoticePreview();
+};
+
+window.updateAuctionNoticeDate = function() {
+  const d = document.getElementById('notice-date').value;
+  document.getElementById('notice-auction-date').value = noticeDatePlus15(d);
+  renderAuctionNoticePreview();
+};
+
+window.setAuctionNoticePhoto = async function(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Choose an image file', 'error'); return; }
+  toast('Preparing photograph…');
+  _noticePhoto = await compressImage(file);
+  document.getElementById('notice-include-photo').checked = true;
+  document.getElementById('notice-photo-preview').innerHTML = '<img src="' + _noticePhoto + '" alt="Pledged ornament" style="max-width:180px;max-height:140px;object-fit:contain;border:1px solid #ddd;border-radius:8px">';
+  renderAuctionNoticePreview();
+  toast('Photograph added to notice', 'success');
+};
+
+function auctionNoticeMarkup() {
+  if (!_noticeLoan) return '';
+  const l = _noticeLoan;
+  const nd = document.getElementById('notice-date').value;
+  const ad = document.getElementById('notice-auction-date').value;
+  const photo = document.getElementById('notice-include-photo').checked && _noticePhoto
+    ? '<div style="text-align:center;margin:14px 0"><img src="' + _noticePhoto + '" style="max-width:230px;max-height:170px;object-fit:contain" alt="Pledged ornament"></div>' : '';
+  return '<article class="auction-notice-paper" lang="te" style="background:#fff;color:#172033;padding:28px 24px;max-width:760px;margin:0 auto;font-family:Arial, Noto Sans Telugu, sans-serif;line-height:1.8">' +
+    '<header style="text-align:center;border-bottom:2px solid #26364d;padding-bottom:12px">' +
+    '<div style="font-size:15px;font-weight:700">మహాదేవ్ పాన్ బ్రోకర్</div><div style="font-size:12px">18-1-62/A, కె.టి. రోడ్, తిరుపతి – 517501 (ఆంధ్రప్రదేశ్)</div><div style="font-size:12px;font-weight:700">P.B.L. No. 698/TPT</div>' +
+    '<h2 style="font-size:21px;margin:16px 0 4px">బహిరంగ వేలం నోటీసు</h2></header>' +
+    '<div style="text-align:right;margin-top:14px">నోటీసు తేదీ: <strong>' + fmtDate(nd) + '</strong></div>' +
+    '<p style="text-align:justify;margin-top:18px">ఇందుమూలంగా తెలియజేయునది ఏమనగా, క్రింద పేర్కొన్న తాకట్టు బంగారు/వెండి ఆభరణాలపై తీసుకున్న రుణానికి సంబంధించిన బకాయిలు చెల్లించబడనందున, సంబంధిత ఆభరణాలను బహిరంగ వేలం ద్వారా విక్రయించుటకు ప్రతిపాదించడమైనది.</p>' +
+    '<p style="text-align:justify">సంబంధిత రుణగ్రహీత గారు వేలం తేదీకి ముందుగా బకాయిలను చెల్లించి ఆభరణాలను విడిపించుకొనవలసిందిగా తెలియజేయడమైనది. వర్తించే నిబంధనలు మరియు చట్టపరమైన ప్రక్రియలకు లోబడి వేలం నిర్వహించబడును.</p>' +
+    '<h3 style="text-align:center;margin:18px 0 8px">తాకట్టు వివరాలు</h3>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' +
+    [['బిల్ నంబర్',l.receiptId],['రుణ తేదీ',fmtDate(l.date)],['ఖాతాదారుని పేరు',l.name],['ఫోన్ నంబర్',l.phone || '—'],['రుణ మొత్తం',fmtMoneyFull(l.amount)],['ఆభరణాల బరువు',Number(l.weight || 0).toFixed(2) + ' గ్రాములు'],['ఆభరణాల వివరణ',l.items || '—']].map(r => '<tr><th style="border:1px solid #9ca3af;padding:7px;text-align:left;width:38%">' + r[0] + '</th><td style="border:1px solid #9ca3af;padding:7px">' + esc(String(r[1])) + '</td></tr>').join('') +
+    '</tbody></table>' + photo +
+    '<div style="margin:18px 0;padding:12px;border:1px solid #9ca3af;text-align:center"><div>ప్రతిపాదిత వేలం తేదీ</div><strong style="font-size:19px">' + fmtDate(ad) + '</strong><div style="font-size:12px">నోటీసు తేదీ నుండి 15 రోజుల తరువాత</div></div>' +
+    '<p style="text-align:justify;font-size:12px">గమనిక: ఈ నమూనా నోటీసులోని భాష మరియు నిబంధనలను ప్రచురణకు ముందు దుకాణ యజమాని ధృవీకరించాలి. వర్తించే చట్టపరమైన నోటీసు/వేలం విధానానికి అనుగుణంగా మాత్రమే ఉపయోగించాలి.</p>' +
+    '<div style="text-align:right;margin-top:28px"><strong>మహాదేవ్ పాన్ బ్రోకర్</strong><br>తిరుపతి</div></article>';
+}
+
+function renderAuctionNoticePreview() {
+  const el = document.getElementById('notice-preview');
+  if (el && _noticeLoan) el.innerHTML = auctionNoticeMarkup();
+}
+
+window.printAuctionNotice = function() {
+  if (!_noticeLoan) return;
+  if (!document.getElementById('notice-date').value) { toast('Select notice date', 'error'); return; }
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups to print the notice', 'error'); return; }
+  w.document.write('<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auction Notice - ' + esc(_noticeLoan.receiptId) + '</title><style>body{margin:0;padding:20px;background:#fff;font-family:Arial,"Noto Sans Telugu",sans-serif}@media print{body{padding:0}@page{size:A4;margin:16mm}}</style></head><body>' + auctionNoticeMarkup() + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+  w.document.close();
+};
+
+window.shareAuctionNoticeWhatsApp = function() {
+  if (!_noticeLoan) return;
+  const l = _noticeLoan, phone = String(l.phone || '').replace(/\D/g, '');
+  if (!/^\d{10}$/.test(phone)) { toast('Customer phone number is missing or invalid', 'error'); return; }
+  const nd = document.getElementById('notice-date').value, ad = document.getElementById('notice-auction-date').value;
+  const msg = 'మహాదేవ్ పాన్ బ్రోకర్ - బహిరంగ వేలం నోటీసు\nబిల్ నంబర్: ' + l.receiptId + '\nరుణ తేదీ: ' + fmtDate(l.date) + '\nఖాతాదారుని పేరు: ' + l.name + '\nరుణ మొత్తం: ' + fmtMoneyFull(l.amount) + '\nఆభరణాల బరువు: ' + Number(l.weight || 0).toFixed(2) + ' గ్రాములు\nఆభరణాల వివరణ: ' + (l.items || '—') + '\nనోటీసు తేదీ: ' + fmtDate(nd) + '\nవేలం తేదీ: ' + fmtDate(ad) + '\nదయచేసి వేలం తేదీకి ముందుగా బకాయిలను చెల్లించి ఆభరణాలను విడిపించుకోండి. - మహాదేవ్ పాన్ బ్రోకర్';
+  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  toast('WhatsApp message prepared. Attach the printed notice/photo if required.');
+};
 
 // ── BANK PLEDGE TRACKER ───────────────────────────────────────────────────
 const bankCol = collection(db, 'bankpledges');
