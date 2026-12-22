@@ -913,6 +913,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
         </div>
         <div class="sec-label">Tools</div>
         <div>
+          <div class="acct-row" onclick="switchScreen('announcements'); initCustomerAnnouncements()">
+            <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 002 2h2l8 5V4l-8 5H5a2 2 0 00-2 2z"/><path d="M15 9a4 4 0 010 6M18 6a8 8 0 010 12"/></svg></div>
+            <div style="flex:1"><div class="acct-t">Customer Announcements</div><div class="acct-s">Send selected customers shop updates and greetings</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
           <div class="acct-row" onclick="switchScreen('notice')">
             <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg></div>
             <div style="flex:1"><div class="acct-t">Generate Auction Notice</div><div class="acct-s">Prepare Telugu public auction notice by bill ID</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
@@ -925,6 +929,52 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
             <div class="acct-ic"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
             <div style="flex:1"><div class="acct-t">Sign out</div><div class="acct-s">Return to the login screen</div></div><svg class="acct-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER ANNOUNCEMENTS -->
+    <div id="screen-announcements" class="screen sub">
+      <div class="screen-body">
+        <div class="page-head has-back"><button type="button" class="head-back" onclick="goBack()" aria-label="Go back"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><div><h1>Customer Announcements</h1><p>Send shop updates to selected customers only</p></div></div>
+        <div class="card">
+          <div class="input-group"><label class="lbl" for="ann-template">Message template</label>
+            <select id="ann-template" onchange="applyAnnouncementTemplate()">
+              <option value="custom">Write my own message</option>
+              <option value="holiday">Shop holiday / closure</option>
+              <option value="reopen">Shop reopening / timings</option>
+              <option value="newyear">New Year wishes</option>
+              <option value="festival">Festival wishes</option>
+              <option value="thanks">Customer appreciation</option>
+            </select>
+          </div>
+          <div class="input-group"><label class="lbl" for="ann-language">Message language</label>
+            <select id="ann-language" onchange="applyAnnouncementTemplate()"><option value="te">Telugu</option><option value="en">English</option></select>
+          </div>
+          <div class="input-group"><label class="lbl" for="ann-message">Message <span style="font-weight:400;color:var(--text3)">— use {name} for customer name</span></label>
+            <textarea id="ann-message" rows="5" placeholder="Type your announcement…" style="width:100%;resize:vertical"></textarea>
+          </div>
+          <div style="font-size:11px;color:var(--text3);line-height:1.5">Messages are opened individually in WhatsApp for your review. Nothing is sent automatically. Avoid including loan balances or private loan details in general announcements.</div>
+        </div>
+        <div class="card">
+          <div class="input-group"><label class="lbl" for="ann-search">Find customers</label><input id="ann-search" type="search" placeholder="Search name or phone…" oninput="renderAnnouncementCustomers()" autocomplete="off"></div>
+          <div class="input-row">
+            <div class="input-group"><label class="lbl" for="ann-status">Loan relationship</label><select id="ann-status" onchange="renderAnnouncementCustomers()"><option value="all">All customers</option><option value="active">Active loan</option><option value="released">Released loan only</option></select></div>
+            <div class="input-group"><label class="lbl" for="ann-metal">Metal</label><select id="ann-metal" onchange="renderAnnouncementCustomers()"><option value="all">All metals</option><option value="gold">Gold</option><option value="silver">Silver</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
+            <button class="btn ghost" type="button" onclick="selectVisibleAnnouncementCustomers()">Select visible</button>
+            <button class="btn ghost" type="button" onclick="clearAnnouncementSelection()">Clear selection</button>
+            <span id="ann-selected-count" style="font-size:12px;color:var(--text2)">0 selected</span>
+          </div>
+          <div id="ann-customer-list"></div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">WhatsApp sharing</div>
+          <div id="ann-share-progress" style="font-size:12px;color:var(--text2);margin-bottom:10px">Select customers to begin.</div>
+          <button class="submit-btn" type="button" onclick="openNextAnnouncementWhatsApp()">Open next selected customer in WhatsApp</button>
+          <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:8px">After reviewing and sending in WhatsApp, return here and mark that customer as shared. WhatsApp does not provide this website with delivery confirmation.</div>
+          <div id="ann-next-customer" style="margin-top:10px"></div>
         </div>
       </div>
     </div>
@@ -3873,6 +3923,106 @@ window.renderAccount = function() {
   document.getElementById('acct-bank-sub').textContent = allBankPledges.length
     ? `${allBankPledges.length} pledge${allBankPledges.length === 1 ? '' : 's'} · ${fmtMoneyFull(tot)} borrowed` : 'No bank pledges yet';
 }
+
+// ── CUSTOMER ANNOUNCEMENTS (client-side selection; no customer records written) ──
+let _annSelected = new Set();
+let _annShared = new Set();
+let _annQueue = [];
+let _annCurrent = null;
+
+function announcementCustomers() {
+  const byPhone = new Map();
+  allLoans.forEach(l => {
+    const raw = String(l.phone || '').replace(/\\D/g, '');
+    const phone = raw.length === 10 ? '91' + raw : raw.length === 12 && raw.startsWith('91') ? raw : '';
+    if (!phone) return;
+    const key = phone;
+    const old = byPhone.get(key);
+    if (!old || String(l.date || '') >= String(old.date || '')) byPhone.set(key, {phone, name:l.name || 'Customer', date:l.date || '', status:l.status || '', metal:l.metal || 'gold'});
+    else {
+      if (l.status === 'ACTIVE') old.status = 'ACTIVE';
+      if (l.metal === 'gold' || l.metal === 'silver') old.metal = l.metal;
+    }
+  });
+  return [...byPhone.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+}
+
+window.initCustomerAnnouncements = function() {
+  if (!_annMessageTouched) applyAnnouncementTemplate();
+  renderAnnouncementCustomers();
+};
+let _annMessageTouched = false;
+window.applyAnnouncementTemplate = function() {
+  const kind = document.getElementById('ann-template').value;
+  const lang = document.getElementById('ann-language').value;
+  const templates = {
+    te: {
+      custom: '',
+      holiday: 'నమస్కారం {name} గారు, మా మహాదేవ్ పాన్ బ్రోకర్ దుకాణం [తేదీ] నాడు సెలవు కారణంగా మూసి ఉంటుంది. [తిరిగి ప్రారంభించే తేదీ] నుండి యథావిధిగా సేవలు అందిస్తాము. మీ సహకారానికి ధన్యవాదాలు.',
+      reopen: 'నమస్కారం {name} గారు, మహాదేవ్ పాన్ బ్రోకర్ దుకాణం తిరిగి ప్రారంభమైంది. మా సాధారణ పని వేళల్లో మీకు సేవలు అందుబాటులో ఉంటాయి. ధన్యవాదాలు.',
+      newyear: 'నమస్కారం {name} గారు, మీకు మరియు మీ కుటుంబ సభ్యులకు నూతన సంవత్సర శుభాకాంక్షలు. ఈ సంవత్సరం మీకు ఆరోగ్యం, ఆనందం మరియు అభివృద్ధిని తీసుకురావాలని కోరుకుంటున్నాము. — మహాదేవ్ పాన్ బ్రోకర్',
+      festival: 'నమస్కారం {name} గారు, మీకు మరియు మీ కుటుంబ సభ్యులకు పండుగ శుభాకాంక్షలు. మీ ఆనందం, ఆరోగ్యం మరియు శ్రేయస్సును కోరుకుంటూ — మహాదేవ్ పాన్ బ్రోకర్',
+      thanks: 'నమస్కారం {name} గారు, మహాదేవ్ పాన్ బ్రోకర్‌ను ఆదరిస్తున్నందుకు హృదయపూర్వక ధన్యవాదాలు. మీ నమ్మకమే మా బలం. మీకు మెరుగైన సేవలు అందించేందుకు మేము ఎల్లప్పుడూ కృషి చేస్తాము.'
+    },
+    en: {
+      custom: '',
+      holiday: 'Dear {name}, Mahadev Pawn Broker will remain closed on [date] due to a shop holiday. We will reopen on [reopening date]. Thank you for your understanding.',
+      reopen: 'Dear {name}, Mahadev Pawn Broker is open again. We look forward to serving you during our regular business hours. Thank you.',
+      newyear: 'Dear {name}, wishing you and your family a happy and prosperous New Year. May the year bring you good health, happiness and success. — Mahadev Pawn Broker',
+      festival: 'Dear {name}, warm festival wishes to you and your family. Wishing you happiness, good health and prosperity. — Mahadev Pawn Broker',
+      thanks: 'Dear {name}, thank you for your continued trust in Mahadev Pawn Broker. Your support means a lot to us, and we look forward to serving you better.'
+    }
+  };
+  const el=document.getElementById('ann-message');
+  if (el) { el.value=templates[lang][kind] || ''; _annMessageTouched = kind !== 'custom'; }
+};
+window.renderAnnouncementCustomers = function() {
+  const list=document.getElementById('ann-customer-list'); if(!list) return;
+  const term=(document.getElementById('ann-search').value || '').trim().toLowerCase();
+  const status=document.getElementById('ann-status').value, metal=document.getElementById('ann-metal').value;
+  const customers=announcementCustomers().filter(c=>
+    (!term || c.name.toLowerCase().includes(term) || c.phone.includes(term.replace(/\\D/g,''))) &&
+    (status==='all' || (status==='active' ? c.status==='ACTIVE' : c.status==='RELEASED')) &&
+    (metal==='all' || c.metal===metal)
+  );
+  document.getElementById('ann-selected-count').textContent=_annSelected.size+' selected';
+  list.innerHTML=customers.length ? customers.map(c=>{
+    const key=c.phone, checked=_annSelected.has(key), shared=_annShared.has(key);
+    return '<label style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border);font-size:13px"><input type="checkbox" style="width:auto" '+(checked?'checked':'')+' onchange="toggleAnnouncementCustomer(\''+key+'\',this.checked)"><span style="flex:1;min-width:0"><strong>'+esc(c.name)+'</strong><br><span style="font-size:11px;color:var(--text3)">'+esc(c.phone.slice(-10))+' · '+(c.status==='ACTIVE'?'Active loan':'Released / past loan')+' · '+(c.metal==='silver'?'Silver':'Gold')+'</span></span>'+(shared?'<span class="rpt-tag green">Shared</span>':'')+'</label>';
+  }).join('') : emptyState('No customers match these filters. Customers need a valid phone number.');
+};
+window.toggleAnnouncementCustomer = function(phone,checked) {
+  if(checked) _annSelected.add(phone); else {_annSelected.delete(phone);_annShared.delete(phone);}
+  renderAnnouncementCustomers(); updateAnnouncementProgress();
+};
+window.selectVisibleAnnouncementCustomers = function() {
+  document.querySelectorAll('#ann-customer-list input[type="checkbox"]').forEach(el=>{const m=el.getAttribute('onchange').match(/'([0-9]+)'/);if(m)_annSelected.add(m[1]);});
+  renderAnnouncementCustomers(); updateAnnouncementProgress();
+};
+window.clearAnnouncementSelection = function() {_annSelected.clear();_annShared.clear();_annQueue=[];_annCurrent=null;renderAnnouncementCustomers();updateAnnouncementProgress();};
+function updateAnnouncementProgress() {
+  const total=_annSelected.size, done=[..._annShared].filter(p=>_annSelected.has(p)).length;
+  const el=document.getElementById('ann-share-progress');
+  if(el) el.textContent=total ? done+' of '+total+' marked shared. '+(total-done)+' remaining.' : 'Select customers to begin.';
+}
+window.openNextAnnouncementWhatsApp = function() {
+  const msg=(document.getElementById('ann-message').value || '').trim();
+  if(!msg){toast('Enter an announcement message first','error');return;}
+  const pending=announcementCustomers().filter(c=>_annSelected.has(c.phone)&&!_annShared.has(c.phone));
+  if(!pending.length){toast('No selected customers are waiting','');return;}
+  const c=pending[0], personalised=msg.replace(/\\{name\\}/gi,c.name);
+  const url='https://wa.me/'+c.phone+'?text='+encodeURIComponent(personalised);
+  const win=window.open(url,'_blank');
+  if(!win){toast('Allow pop-ups to open WhatsApp','error');return;}
+  _annCurrent=c.phone;
+  document.getElementById('ann-next-customer').innerHTML='<div style="font-size:13px">WhatsApp opened for <strong>'+esc(c.name)+'</strong> ('+esc(c.phone.slice(-10))+').</div><button class="btn primary" type="button" style="margin-top:8px" onclick="markAnnouncementShared()">I shared this message — next customer</button>';
+};
+window.markAnnouncementShared = function() {
+  if(!_annCurrent) return;
+  _annShared.add(_annCurrent);_annCurrent=null;
+  document.getElementById('ann-next-customer').innerHTML='';
+  renderAnnouncementCustomers();updateAnnouncementProgress();
+};
 
 // ── TELUGU PUBLIC AUCTION NOTICE ──────────────────────────────────────────
 let _noticeLoan = null;
