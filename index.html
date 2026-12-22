@@ -687,6 +687,16 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
             <div id="cust-hint" style="display:none;font-size:11px;line-height:1.5;margin-top:2px"></div>
             <div class="error-msg" id="err-name"></div>
           </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label class="lbl">Father's name (optional)</label>
+              <input type="text" id="f-father" placeholder="Father's name">
+            </div>
+            <div class="input-group">
+              <label class="lbl">Address (optional)</label>
+              <input type="text" id="f-address" placeholder="Customer address">
+            </div>
+          </div>
           <div class="input-group">
             <label class="lbl">Items (photo + description)</label>
             <div class="photo-slot" onclick="document.getElementById('photo-input').click()">
@@ -1853,7 +1863,10 @@ window.printReceipt = function(id) {
       ${row('Bill no.', esc(String(l.receiptId)))}
       ${row('Date', fmtDate(l.date))}
       ${row('Customer', esc(l.name))}
+      ${l.fatherName ? row("Father's name", esc(l.fatherName)) : ''}
+      ${l.address ? row('Address', esc(l.address)) : ''}
       ${row('Phone', esc(l.phone || '—'))}
+      ${row('Expiry date', fmtDate(l.expiryDate || expiryDateFor(l.date)))}
       ${row('Items', esc(l.items || '—'))}
       ${row('Metal / weight', esc(l.metal || 'gold') + ' · ' + Number(l.weight).toFixed(2) + ' g')}
       ${row('Loan amount', '<span class="rc-amt">' + fmtMoneyFull(l.amount) + '</span>')}
@@ -2742,9 +2755,18 @@ window.deleteLoan = async function(firestoreId) {
 }
 
 // ── NEW LOAN SUBMIT ────────────────────────────────────────────────────────
+function expiryDateFor(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return '';
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  d.setFullYear(d.getFullYear() + 1);
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+
 function clearLoanForm() {
   const _h = document.getElementById('cust-hint'); if (_h) _h.style.display = 'none';
-  ['f-id','f-phone','f-name','f-items','f-weight','f-amount'].forEach(id=>{
+  ['f-id','f-phone','f-name','f-father','f-address','f-items','f-weight','f-amount'].forEach(id=>{
     document.getElementById(id).value='';
     document.getElementById(id).classList.remove('input-error');
   });
@@ -2767,6 +2789,8 @@ window.submitLoan = async function() {
   const date   = document.getElementById('f-date').value;
   const phone  = document.getElementById('f-phone').value.trim();
   const name   = document.getElementById('f-name').value.trim();
+  const fatherName = document.getElementById('f-father').value.trim();
+  const address = document.getElementById('f-address').value.trim();
   const items  = document.getElementById('f-items').value.trim();
   const weight = document.getElementById('f-weight').value;
   const amount = document.getElementById('f-amount').value;
@@ -2798,8 +2822,11 @@ window.submitLoan = async function() {
     const loan = {
       receiptId: rid,
       date,
+      expiryDate: expiryDateFor(date),
       phone,
       name: name.replace(/\b\w/g, c=>c.toUpperCase()),
+      fatherName,
+      address,
       items,
       weight: parseFloat(Number(weight).toFixed(2)),
       amount: parseInt(amount),
