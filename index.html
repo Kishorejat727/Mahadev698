@@ -956,10 +956,12 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
           </div>
           <div class="card">
             <div style="font-size:13px;color:var(--text2);line-height:1.6">Review the fetched details and dates before printing. The notice is generated in Telugu; WhatsApp opens a pre-filled message to the customer's registered number.</div>
-            <div class="card-actions" style="margin-top:14px">
-              <button class="btn primary" type="button" onclick="printAuctionNotice()">Preview / Print notice</button>
-              <button class="btn wa" type="button" onclick="shareAuctionNoticeWhatsApp()">Share on WhatsApp</button>
+            <div class="card-actions" style="margin-top:14px;flex-wrap:wrap">
+              <button class="btn primary" type="button" onclick="downloadAuctionNoticePdf()">Download PDF</button>
+              <button class="btn wa" type="button" onclick="shareAuctionNoticePdf()">Share PDF on WhatsApp</button>
+              <button class="btn ghost" type="button" onclick="printAuctionNotice()">Print notice</button>
             </div>
+            <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:9px">On iPhone, Share PDF opens the iOS share sheet. Choose WhatsApp and the PDF will be shared as a document attachment. On unsupported browsers, download the PDF and attach it manually.</div>
           </div>
           <div id="notice-preview" class="card" style="background:#fff;color:#1f2937"></div>
         </div>
@@ -3962,14 +3964,73 @@ window.printAuctionNotice = function() {
   w.document.close();
 };
 
-window.shareAuctionNoticeWhatsApp = function() {
-  if (!_noticeLoan) return;
-  const l = _noticeLoan, phone = String(l.phone || '').replace(/\D/g, '');
-  if (!/^\d{10}$/.test(phone)) { toast('Customer phone number is missing or invalid', 'error'); return; }
-  const nd = document.getElementById('notice-date').value, ad = document.getElementById('notice-auction-date').value;
-  const msg = 'మహాదేవ్ పాన్ బ్రోకర్ - బహిరంగ వేలం నోటీసు\nబిల్ నంబర్: ' + l.receiptId + '\nరుణ తేదీ: ' + fmtDate(l.date) + '\nఖాతాదారుని పేరు: ' + l.name + '\nరుణ మొత్తం: ' + fmtMoneyFull(l.amount) + '\nఆభరణాల బరువు: ' + Number(l.weight || 0).toFixed(2) + ' గ్రాములు\nఆభరణాల వివరణ: ' + (l.items || '—') + '\nనోటీసు తేదీ: ' + fmtDate(nd) + '\nవేలం తేదీ: ' + fmtDate(ad) + '\nదయచేసి వేలం తేదీకి ముందుగా బకాయిలను చెల్లించి ఆభరణాలను విడిపించుకోండి. - మహాదేవ్ పాన్ బ్రోకర్';
-  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
-  toast('WhatsApp message prepared. Attach the printed notice/photo if required.');
+async function buildAuctionNoticePdf() {
+  if (!_noticeLoan) throw new Error('Fetch a valid bill first.');
+  if (!document.getElementById('notice-date').value) throw new Error('Select notice date.');
+  if (!document.getElementById('notice-auction-date').value) throw new Error('Select a valid auction date.');
+  if (!window.html2pdf) {
+    await new Promise((resolve,reject) => {
+      const script=document.createElement('script');
+      script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      script.onload=resolve; script.onerror=()=>reject(new Error('PDF library could not load. Check internet connection.'));
+      document.head.appendChild(script);
+    });
+  }
+  const host=document.createElement('div');
+  host.innerHTML=auctionNoticeMarkup();
+  const article=host.firstElementChild;
+  article.style.width='180mm';
+  article.style.maxWidth='180mm';
+  article.style.boxSizing='border-box';
+  article.style.padding='0';
+  article.style.margin='0';
+  article.style.fontFamily='"Noto Sans Telugu", "Nirmala UI", "Gautami", sans-serif';
+  article.querySelectorAll('table, tr, img, h2, h3').forEach(el=>{el.style.pageBreakInside='avoid';el.style.breakInside='avoid'});
+  const filename='Mahadev_Auction_Notice_Bill_'+String(_noticeLoan.receiptId).replace(/[^a-zA-Z0-9_-]/g,'')+'.pdf';
+  const options={
+    margin:[14,15,14,15],
+    filename,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',letterRendering:true,logging:false},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+    pagebreak:{mode:['css','legacy']}
+  };
+  const blob=await window.html2pdf().set(options).from(article).toPdf().output('blob');
+  return {blob,filename};
+}
+
+window.downloadAuctionNoticePdf = async function() {
+  try {
+    toast('Generating formatted PDF…');
+    const {blob,filename}=await buildAuctionNoticePdf();
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('Auction notice PDF downloaded','success');
+  } catch(e) { console.error(e); toast(e.message || 'Unable to generate PDF','error'); }
+};
+
+window.shareAuctionNoticePdf = async function() {
+  try {
+    const {blob,filename}=await buildAuctionNoticePdf();
+    const file=new File([blob],filename,{type:'application/pdf'});
+    if (navigator.canShare && navigator.canShare({files:[file]}) && navigator.share) {
+      await navigator.share({
+        files:[file],
+        title:'Telugu Auction Notice - Bill '+_noticeLoan.receiptId,
+        text:'మహాదేవ్ పాన్ బ్రోకర్ - బహిరంగ వేలం నోటీసు'
+      });
+      toast('Choose WhatsApp in the share menu to send the PDF','success');
+      return;
+    }
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('PDF downloaded. Attach it in WhatsApp manually.');
+  } catch(e) {
+    if (e.name==='AbortError') return;
+    console.error(e); toast(e.message || 'Unable to prepare PDF','error');
+  }
 };
 
 // ── BANK PLEDGE TRACKER ───────────────────────────────────────────────────
